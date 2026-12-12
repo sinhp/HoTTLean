@@ -1,10 +1,15 @@
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
 
-import HoTTLean.Pointed.Basic
-import HoTTLean.ForMathlib
-import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+
+public import HoTTLean.Pointed.Basic
+public import HoTTLean.ForMathlib
+public import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
+
+
+@[expose] public section
 
 universe v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -346,3 +351,4 @@ end
 end Functor.Grothendieck
 
 end CategoryTheory
+

@@ -1,7 +1,12 @@
-import HoTTLean.Syntax.Inversion
-import HoTTLean.Model.Unstructured.UHom
+module
 
-import HoTTLean.ForMathlib
+public import HoTTLean.Syntax.Inversion
+public import HoTTLean.Model.Unstructured.UHom
+
+public import HoTTLean.ForMathlib
+
+
+@[expose] public section
 
 macro "simp_part" loc:(Lean.Parser.Tactic.location)? : tactic =>
   `(tactic| set_option backward.isDefEq.respectTransparency false in
@@ -761,8 +766,8 @@ theorem mem_ofType_ofTerm_subst' {full}
     · simp [*, Sig_comp]
   case refl iht =>
     obtain ⟨t, ht, rfl⟩ := I.mem_ofTerm_refl.1 H
-    simp only [Expr.subst, ← refl_comp, mem_ofTerm_refl]
-    exact ⟨_, (iht llen σ).2 ht, rfl⟩
+    simp only [Expr.subst, mem_ofTerm_refl]
+    exact ⟨_, (iht llen σ).2 ht, by simp [← refl_comp]⟩
   case idRec iht ihM ihr ihu ihh =>
     obtain ⟨ilen, t, ht, A, Aeq, I, Ieq, M, hM, r, hr, rtp, u, hu, utp, h, hh, htp, rfl⟩ :=
       I.mem_ofTerm_idRec.1 H
@@ -1318,7 +1323,7 @@ def interpTy (H : E ∣ Γ ⊢[l] A) : (I.interpCtx H.wf_ctx |>.1) ⟶ (s[l]'(H.
     cases Part.mem_unique (I.interpCtx_mem H.wf_ctx) h1
     apply Part.dom_iff_mem.mpr h2
 
-@[simp] theorem interpTy_mem (H : E ∣ Γ ⊢[l] A) : I.interpTy H ∈ I.ofType _ l A :=
+@[simp] theorem interpTy_mem (H : E ∣ Γ ⊢[l] A) : I.interpTy H ∈ I.ofType _ l A (H.lt_slen slen) :=
   Part.get_mem ..
 
 theorem interpTy_eq (H : E ∣ Γ ⊢[l] A ≡ B) :
@@ -1336,7 +1341,7 @@ def interpTm (H : E ∣ Γ ⊢[l] t : A) :
     cases Part.mem_unique (I.interpCtx_mem H.wf_ctx) h1
     exact h2
 
-@[simp] theorem interpTm_mem (H : E ∣ Γ ⊢[l] t : A) : I.interpTm H ∈ I.ofTerm _ l t :=
+@[simp] theorem interpTm_mem (H : E ∣ Γ ⊢[l] t : A) : I.interpTm H ∈ I.ofTerm _ l t (H.lt_slen slen) :=
   Part.get_mem ..
 
 @[simp] theorem interpTm_tp (H : E ∣ Γ ⊢[l] t : A) :
@@ -1361,3 +1366,4 @@ def snoc [DecidableEq χ] (I : Interpretation χ s) (c : χ) (l : Nat) (l_lt : l
 
 end Interpretation
 end UnstructuredUniverse
+

@@ -1,9 +1,14 @@
-import HoTTLean.ForMathlib
-import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
-import Mathlib.CategoryTheory.CodiscreteCategory
-import Mathlib.CategoryTheory.Monad.Limits
-import Mathlib.CategoryTheory.Category.Cat.Limit
-import HoTTLean.ForMathlib.CategoryTheory.Functor.Iso
+module
+
+public import HoTTLean.ForMathlib
+public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
+public import Mathlib.CategoryTheory.CodiscreteCategory
+public import Mathlib.CategoryTheory.Monad.Limits
+public import Mathlib.CategoryTheory.Category.Cat.Limit
+public import HoTTLean.ForMathlib.CategoryTheory.Functor.Iso
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -265,3 +270,4 @@ def δ1 : 𝟙_ Grpd ⟶ Interval where
 end Grpd
 
 end CategoryTheory
+

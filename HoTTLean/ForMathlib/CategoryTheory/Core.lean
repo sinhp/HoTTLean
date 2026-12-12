@@ -1,5 +1,10 @@
-import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
-import HoTTLean.ForMathlib.CategoryTheory.Grpd
+module
+
+public import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
+public import HoTTLean.ForMathlib.CategoryTheory.Grpd
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -191,3 +196,4 @@ end Core
 end ULift
 
 end CategoryTheory
+

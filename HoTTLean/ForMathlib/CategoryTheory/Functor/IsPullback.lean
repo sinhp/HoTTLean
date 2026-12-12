@@ -1,8 +1,13 @@
-import HoTTLean.ForMathlib
-import Mathlib.CategoryTheory.Widesubcategory
-import HoTTLean.ForMathlib.CategoryTheory.Functor.Iso
-import HoTTLean.ForMathlib.CategoryTheory.FreeGroupoid
-import Mathlib.Tactic.DepRewrite
+module
+
+public import HoTTLean.ForMathlib
+public import Mathlib.CategoryTheory.Widesubcategory
+public import HoTTLean.ForMathlib.CategoryTheory.Functor.Iso
+public import HoTTLean.ForMathlib.CategoryTheory.FreeGroupoid
+public import Mathlib.Tactic.DepRewrite
+
+
+@[expose] public section
 
 universe v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -967,3 +972,4 @@ def AsSmall.isPullback {C : Type u} [Category.{v} C] {D : Type u₁} [Category.{
   Functor.IsPullback.ofHorizIso AsSmall.downIso _ _ AsSmall.downIso rfl
 
 end CategoryTheory
+

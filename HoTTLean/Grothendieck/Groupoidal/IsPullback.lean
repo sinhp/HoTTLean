@@ -1,5 +1,7 @@
-import HoTTLean.Pointed.IsPullback
-import HoTTLean.Grothendieck.Groupoidal.Basic
+module
+
+public import HoTTLean.Pointed.IsPullback
+public import HoTTLean.Grothendieck.Groupoidal.Basic
 
 /-!
 # The Grothendieck construction as a pullback of categories
@@ -21,6 +23,9 @@ import HoTTLean.Grothendieck.Groupoidal.Basic
         Γ--------------A---------------> Grpd
 
 -/
+
+
+@[expose] public section
 
 universe v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -231,3 +236,4 @@ end
 end Groupoidal
 end Functor
 end CategoryTheory
+

@@ -1,8 +1,13 @@
-import Mathlib.CategoryTheory.Limits.Shapes.StrictInitial
-import HoTTLean.ForMathlib
-import HoTTLean.Model.Unstructured.UnstructuredUniverse
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.StrictInitial
+public import HoTTLean.ForMathlib
+public import HoTTLean.Model.Unstructured.UnstructuredUniverse
 
 /-! Morphisms of unstructured models, and Russell-universe embeddings. -/
+
+
+@[expose] public section
 
 universe v u
 
@@ -399,3 +404,4 @@ class IdSeq (s : UHomSeq Ctx) where
 
 abbrev idIntro := @IdSeq.idIntro
 abbrev idElim := @IdSeq.idElim
+

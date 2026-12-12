@@ -1,4 +1,9 @@
-import HoTTLean.Syntax.Synth
+module
+
+public import HoTTLean.Syntax.Synth
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -111,3 +116,4 @@ theorem Axioms.Wf.snoc {E : Axioms χ} {A l}
   . exact (Ewf Ed).of_axioms_le le
 
 end SynthLean
+

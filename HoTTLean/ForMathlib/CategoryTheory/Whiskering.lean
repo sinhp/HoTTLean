@@ -1,5 +1,10 @@
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.CategoryTheory.EqToHom
+module
+
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.CategoryTheory.EqToHom
+
+
+@[expose] public section
 
 universe v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -88,3 +93,4 @@ lemma leftUnitor_hom_comp_rightUnitor_inv
   aesop_cat
 
 end CategoryTheory.Functor
+

@@ -1,8 +1,13 @@
-import HoTTLean.Groupoids.UnstructuredModel
-import HoTTLean.Model.Unstructured.Hurewicz
-import HoTTLean.Groupoids.ClovenIsofibration
+module
 
-import HoTTLean.ForMathlib.CategoryTheory.RepPullbackCone
+public import HoTTLean.Groupoids.UnstructuredModel
+public import HoTTLean.Model.Unstructured.Hurewicz
+public import HoTTLean.Groupoids.ClovenIsofibration
+
+public import HoTTLean.ForMathlib.CategoryTheory.RepPullbackCone
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂
 
@@ -846,13 +851,13 @@ lemma lift_map_ft' (x : Δ) : (lift p0 p p0_tp).map (ft (σ.obj x)) =
 
 set_option backward.isDefEq.respectTransparency false in
 lemma lift_map_tf (x : Δ) : (lift p0 p p0_tp).map (tf (σ.obj x)) =
-    eqToHom (by simp; rfl) ≫ inv (tpClovenIsofibration.liftIso (p.map (ft (σ.obj x)))
+    eqToHom (by simp) ≫ inv (tpClovenIsofibration.liftIso (p.map (ft (σ.obj x)))
       (by exact Functor.congr_obj p0_tp (σ.obj x))) := by
   simp [liftMap]
 
 set_option backward.isDefEq.respectTransparency false in
 lemma lift_map_tf' (x : Δ) : (lift p0 p p0_tp).map (tf (σ.obj x)) =
-    eqToHom (by simp [ft]; rfl) ≫
+    eqToHom (by simp [ft]) ≫
     inv (tpClovenIsofibration.liftIso (p.map (⟨⟨⟨⟩⟩, σ.map (𝟙 _)⟩ : ff (σ.obj x) ⟶ tt (σ.obj x)))
     (by exact Functor.congr_obj p0_tp (σ.obj x))) := by
   simp only [U_Tm, lift_obj, liftObj, U_Ty, U_tp, ft, tf, lift_map, liftMap, liftMap0,
@@ -997,3 +1002,4 @@ def UId : GroupoidModel.U.{v,max u (v+1) (v₁+1)}.PolymorphicIdElim UPath.polym
   @UPath.polymorphicIdElim _ _ _ _ hurewiczUTp _ _ _ hurewiczUTp _ _
 
 end GroupoidModel
+

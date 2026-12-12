@@ -3,11 +3,13 @@ Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Wojciech Nawrocki
 -/
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.Lean.Meta.Simp
-import Mathlib.Tactic.Simps.Basic
-import Mathlib.Util.AddRelatedDecl
-import Mathlib.Tactic.CategoryTheory.Reassoc
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public meta import Mathlib.Lean.Meta.Simp
+public meta import Mathlib.Tactic.Simps.Basic
+public meta import Mathlib.Util.AddRelatedDecl
+public meta import Mathlib.Tactic.CategoryTheory.Reassoc
 
 /-!
 # The `functor_map` attribute
@@ -33,9 +35,11 @@ namespace CategoryTheory
 universe v₁ u₁ v₂ u₂
 variable {C : Type u₁} [Category.{v₁} C]
 
-private theorem eq_functor_map {X Y : C} {f g : X ⟶ Y} (w : f = g) :
+public theorem eq_functor_map {X Y : C} {f g : X ⟶ Y} (w : f = g) :
     ∀ {D : Type u₂} [Category.{v₂} D] (F : C ⥤ D), F.map f = F.map g := by
   intros; rw [w]
+
+public meta section
 
 /-- Like `categorySimp` but also includes `Functor.map_comp`, `Functor.map_id`. -/
 def categorySimp' (e : Expr) : MetaM Simp.Result :=
@@ -81,4 +85,7 @@ open Term in
 elab "functor_map_of% " t:term : term => do
   Prod.fst <$> functorMapExpr (← elabTerm t none) false
 
+end
+
 end CategoryTheory
+

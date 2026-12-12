@@ -1,15 +1,20 @@
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
-import Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
-import Mathlib.CategoryTheory.Category.Cat.Limit
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Cat
+module
 
-import HoTTLean.ForMathlib.CategoryTheory.Core
-import HoTTLean.Grothendieck.Groupoidal.IsPullback
-import HoTTLean.ForMathlib.CategoryTheory.FreeGroupoid
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
+public import Mathlib.CategoryTheory.Category.Cat.Limit
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Cat
+
+public import HoTTLean.ForMathlib.CategoryTheory.Core
+public import HoTTLean.Grothendieck.Groupoidal.IsPullback
+public import HoTTLean.ForMathlib.CategoryTheory.FreeGroupoid
 
 /-!
 Here we construct universes for the groupoid natural model.
 -/
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -160,3 +165,4 @@ end U
 end GroupoidModel
 
 end
+

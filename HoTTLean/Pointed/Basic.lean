@@ -1,11 +1,16 @@
-import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
-import HoTTLean.ForMathlib
-import HoTTLean.Grothendieck.Groupoidal.Basic
-import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
+module
+
+public import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
+public import HoTTLean.ForMathlib
+public import HoTTLean.Grothendieck.Groupoidal.Basic
+public import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
 
 /-!
 Here we define pointed categories and pointed groupoids as well as prove some basic lemmas.
 -/
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂
 
@@ -452,3 +457,4 @@ end PGrpd
 end CategoryTheory
 
 end
+

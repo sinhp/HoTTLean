@@ -1,4 +1,9 @@
-import HoTTLean.Syntax.Inversion
+module
+
+public import HoTTLean.Syntax.Inversion
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -126,3 +131,4 @@ theorem WfSb.conv_cod_binder : WfSb E Γ σ ((A, l) :: Δ) → E ∣ Δ ⊢[l] A
   fun h eq => h.conv_cod (eq.wf_ctx.eq_self.snoc eq)
 
 end SynthLean
+

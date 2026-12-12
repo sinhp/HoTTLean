@@ -1,9 +1,14 @@
-import HoTTLean.Syntax.Autosubst
+module
+
+public import HoTTLean.Syntax.Autosubst
 
 /-! ## Typing rules
 
 In this file we specify typing judgments of the type theory
 as `Prop`-valued relations. -/
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -371,22 +376,22 @@ namespace PrettyPrinting
 open Lean PrettyPrinter
 
 @[app_unexpander WfTp]
-def WfTp.unexpand : Unexpander
+meta def WfTp.unexpand : Unexpander
   | `($_ $E $Γ $l $A) => `($E ∣ $Γ ⊢[$l] $A:term)
   | _ => throw ()
 
 @[app_unexpander EqTp]
-def EqTp.unexpand : Unexpander
+meta def EqTp.unexpand : Unexpander
   | `($_ $E $Γ $l $A $A') => `($E ∣ $Γ ⊢[$l] $A:term ≡ $A')
   | _ => throw ()
 
 @[app_unexpander WfTm]
-def WfTm.unexpand : Unexpander
+meta def WfTm.unexpand : Unexpander
   | `($_ $E $Γ $l $A $t) => `($E ∣ $Γ ⊢[$l] $t:term : $A)
   | _ => throw ()
 
 @[app_unexpander EqTm]
-def EqTm.unexpand : Unexpander
+meta def EqTm.unexpand : Unexpander
   | `($_ $E $Γ $l $A $t $t') => `($E ∣ $Γ ⊢[$l] $t:term ≡ $t' : $A)
   | _ => throw ()
 
@@ -406,3 +411,4 @@ abbrev Axioms.Wf (E : Axioms χ) :=
   ∀ ⦃c p⦄, E c = some p → E ∣ [] ⊢[p.val.2] p.val.1
 
 end SynthLean
+

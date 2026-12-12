@@ -1,4 +1,9 @@
-import HoTTLean.Syntax.Substitution
+module
+
+public import HoTTLean.Syntax.Substitution
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -287,3 +292,4 @@ theorem toSb : E ∣ Γ ⊢[l] t ≡ t' : A → EqSb E Γ t.toSb t'.toSb ((A, l)
 
 end EqSb
 end SynthLean
+

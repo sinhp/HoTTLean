@@ -1,6 +1,8 @@
-import HoTTLean.ForMathlib
-import HoTTLean.ForMathlib.CategoryTheory.Grpd
-import HoTTLean.ForMathlib.CategoryTheory.Bicategory.Grothendieck
+module
+
+public import HoTTLean.ForMathlib
+public import HoTTLean.ForMathlib.CategoryTheory.Grpd
+public import HoTTLean.ForMathlib.CategoryTheory.Bicategory.Grothendieck
 
 /-!
 ## Main definitions
@@ -24,6 +26,9 @@ import HoTTLean.ForMathlib.CategoryTheory.Bicategory.Grothendieck
   as long as the user does not unfold down
   to `Grothendieck` definitions.
 -/
+
+
+@[expose] public section
 
 universe v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -458,9 +463,18 @@ def ιNatTrans {X Y : C} (f : X ⟶ Y) : ι F X ⟶ F.map f ⋙ ι F Y :=
 
 variable {E : Type*} [Category E]
 variable (fib : ∀ c, F.obj c ⥤ E) (hom : ∀ {c c' : C} (f : c ⟶ c'), fib c ⟶ F.map f ⋙ fib c')
-variable (hom_id : ∀ c, hom (𝟙 c) = eqToHom (by simp only [Functor.map_id]; rfl))
+
+theorem functorFrom_hom_id_aux (c : C) :
+    fib c = F.map (𝟙 c) ⋙ fib c := by
+  simp only [Functor.map_id]; rfl
+
+theorem functorFrom_hom_comp_aux {c₁ c₂ c₃ : C} (f : c₁ ⟶ c₂) (g : c₂ ⟶ c₃) :
+    F.map f ⋙ F.map g ⋙ fib c₃ = F.map (f ≫ g) ⋙ fib c₃ := by
+  simp only [Functor.map_comp]; rfl
+
+variable (hom_id : ∀ c, hom (𝟙 c) = eqToHom (functorFrom_hom_id_aux fib c))
 variable (hom_comp : ∀ c₁ c₂ c₃ (f : c₁ ⟶ c₂) (g : c₂ ⟶ c₃), hom (f ≫ g) =
-  hom f ≫ (F.map f).whiskerLeft (hom g) ≫ eqToHom (by simp only [Functor.map_comp]; rfl))
+  hom f ≫ (F.map f).whiskerLeft (hom g) ≫ eqToHom (functorFrom_hom_comp_aux fib f g))
 
 /-- Construct a functor from `Groupoidal F` to another category `E` by providing a family of
 functors on the fibers of `Groupoidal F`, a family of natural transformations on morphisms in the
@@ -963,3 +977,4 @@ end
 end Groupoidal
 end Functor
 end CategoryTheory
+

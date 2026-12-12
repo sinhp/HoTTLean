@@ -1,8 +1,13 @@
-import Mathlib.CategoryTheory.FiberedCategory.HomLift
-import Mathlib.CategoryTheory.FiberedCategory.Fiber
-import HoTTLean.Grothendieck.Groupoidal.IsPullback
-import HoTTLean.Grothendieck.Groupoidal.Basic
-import HoTTLean.Groupoids.Pi
+module
+
+public import Mathlib.CategoryTheory.FiberedCategory.HomLift
+public import Mathlib.CategoryTheory.FiberedCategory.Fiber
+public import HoTTLean.Grothendieck.Groupoidal.IsPullback
+public import HoTTLean.Grothendieck.Groupoidal.Basic
+public import HoTTLean.Groupoids.Pi
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -691,3 +696,4 @@ instance : IsSplit tpClovenIsofibration := by
   exact isoComp.instIsSplit (Functor.ClovenIsofibration.forget _) _ _ _
 
 end GroupoidModel
+

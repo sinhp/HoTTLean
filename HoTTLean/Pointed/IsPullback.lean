@@ -1,4 +1,6 @@
-import HoTTLean.Grothendieck.IsPullback
+module
+
+public import HoTTLean.Grothendieck.IsPullback
 /-!
 # Pointed groupoids as the pullback of pointed categories
 
@@ -12,6 +14,9 @@ along `Grpd.forgetToCat` of `PCat.forgetToCat`.
   along `Grpd.forgetToCat` of `PCat.forgetToCat`.
 -/
 
+
+
+@[expose] public section
 
 universe v u v₁ u₁ v₂ u₂
 
@@ -63,3 +68,4 @@ theorem isPullback' :
 
 end PGrpd
 end CategoryTheory
+

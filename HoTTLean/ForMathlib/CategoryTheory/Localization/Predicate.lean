@@ -1,7 +1,12 @@
-import Mathlib.CategoryTheory.Localization.Predicate
+module
 
-import HoTTLean.ForMathlib.CategoryTheory.Groupoid
-import HoTTLean.ForMathlib.CategoryTheory.MorphismProperty.Basic
+public import Mathlib.CategoryTheory.Localization.Predicate
+
+public import HoTTLean.ForMathlib.CategoryTheory.Groupoid
+public import HoTTLean.ForMathlib.CategoryTheory.MorphismProperty.Basic
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -15,3 +20,4 @@ variable {D₁ D₂ : Type _} [Category D₁] [Category D₂] (L₁ : C ⥤ D₁
   (W' : MorphismProperty C) [L₁.IsLocalization W'] [L₂.IsLocalization W']
 
 end CategoryTheory.Localization
+

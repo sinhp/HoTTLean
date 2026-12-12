@@ -3,14 +3,16 @@ Copyright (c) 2025 Joseph Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Hua
 -/
-import Mathlib.CategoryTheory.Groupoid.FreeGroupoid
-import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
-import Mathlib.CategoryTheory.Adjunction.Reflective
-import Mathlib.CategoryTheory.Localization.Predicate
-import Mathlib.CategoryTheory.Monad.Limits
-import Mathlib.CategoryTheory.Category.Cat.Limit
+module
 
-import HoTTLean.ForMathlib.CategoryTheory.Localization.Predicate
+public import Mathlib.CategoryTheory.Groupoid.FreeGroupoid
+public import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
+public import Mathlib.CategoryTheory.Adjunction.Reflective
+public import Mathlib.CategoryTheory.Localization.Predicate
+public import Mathlib.CategoryTheory.Monad.Limits
+public import Mathlib.CategoryTheory.Category.Cat.Limit
+
+public import HoTTLean.ForMathlib.CategoryTheory.Localization.Predicate
 
 /-!
 # Free groupoid on a category
@@ -46,6 +48,9 @@ Place the original definition `CategoryTheory.FreeGroupoid` into the namespace
 `Quiver.FreeGroupoid`.
 
 -/
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -234,3 +239,4 @@ instance : Limits.HasLimits Grpd.{u,u} := hasLimits_of_reflective forgetToCat
 end Grpd
 end CategoryTheory
 end
+

@@ -1,14 +1,19 @@
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
-import Mathlib.CategoryTheory.Category.Cat.Limit
+module
 
-import HoTTLean.Grothendieck.Groupoidal.IsPullback
-import HoTTLean.Groupoids.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+public import Mathlib.CategoryTheory.Category.Cat.Limit
+
+public import HoTTLean.Grothendieck.Groupoidal.IsPullback
+public import HoTTLean.Groupoids.Basic
 
 /-!
 Here we construct universes for the groupoid natural model.
 
 -- TODO: flip all the diagrams in this file
 -/
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -235,3 +240,4 @@ theorem disp_pullback (A : Γ ⟶ Ty) : IsPullback (var A) forget tp A := by
 
 end IsPullback
 end GroupoidModel
+

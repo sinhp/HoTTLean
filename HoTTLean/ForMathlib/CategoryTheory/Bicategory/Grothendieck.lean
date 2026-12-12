@@ -4,17 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne, Joseph Hua
 -/
 
-import Mathlib.CategoryTheory.Bicategory.LocallyDiscrete
-import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
-import Mathlib.Tactic.DepRewrite
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Category.Cat.AsSmall
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import HoTTLean.ForMathlib.CategoryTheory.Functor.Iso
-import HoTTLean.ForMathlib
-import HoTTLean.ForMathlib.CategoryTheory.Whiskering
-import HoTTLean.ForMathlib.CategoryTheory.NatTrans
+module
+
+public import Mathlib.CategoryTheory.Bicategory.LocallyDiscrete
+public import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
+public import Mathlib.Tactic.DepRewrite
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Category.Cat.AsSmall
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import HoTTLean.ForMathlib.CategoryTheory.Functor.Iso
+public import HoTTLean.ForMathlib
+public import HoTTLean.ForMathlib.CategoryTheory.Whiskering
+public import HoTTLean.ForMathlib.CategoryTheory.NatTrans
 
 /-!
 # The Grothendieck construction
@@ -44,6 +46,9 @@ results in this file.
 Angelo Vistoli
 
 -/
+
+
+@[expose] public section
 
 namespace CategoryTheory.Pseudofunctor
 
@@ -1183,9 +1188,18 @@ theorem cast_eq {F G : C ⥤ Cat}
 section
 
 variable (fib : ∀ c, F.obj c ⥤ E) (hom : ∀ {c c' : C} (f : c ⟶ c'), fib c ⟶ (F.map f).toFunctor ⋙ fib c')
-variable (hom_id : ∀ c, hom (𝟙 c) = eqToHom (by simp only [Functor.map_id]; rfl))
+
+theorem functorFrom_hom_id_aux (c : C) :
+    fib c = (F.map (𝟙 c)).toFunctor ⋙ fib c := by
+  simp only [Functor.map_id]; rfl
+
+theorem functorFrom_hom_comp_aux {c₁ c₂ c₃ : C} (f : c₁ ⟶ c₂) (g : c₂ ⟶ c₃) :
+    (F.map f).toFunctor ⋙ (F.map g).toFunctor ⋙ fib c₃ = (F.map (f ≫ g)).toFunctor ⋙ fib c₃ := by
+  simp only [Functor.map_comp]; rfl
+
+variable (hom_id : ∀ c, hom (𝟙 c) = eqToHom (functorFrom_hom_id_aux fib c))
 variable (hom_comp : ∀ c₁ c₂ c₃ (f : c₁ ⟶ c₂) (g : c₂ ⟶ c₃), hom (f ≫ g) =
-  hom f ≫ whiskerLeft (F.map f).toFunctor (hom g) ≫ eqToHom (by simp only [Functor.map_comp]; rfl))
+  hom f ≫ whiskerLeft (F.map f).toFunctor (hom g) ≫ eqToHom (functorFrom_hom_comp_aux fib f g))
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Construct a functor from `∫ F` to another category `E` by providing a family of
@@ -1583,3 +1597,4 @@ end Grothendieck
 end Functor
 
 end CategoryTheory
+

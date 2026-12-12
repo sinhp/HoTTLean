@@ -1,5 +1,10 @@
-import Mathlib.CategoryTheory.CommSq
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+module
+
+public import Mathlib.CategoryTheory.CommSq
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -50,3 +55,4 @@ lemma coherentLift_comp_left [HasPullbacks C] {W'} (σ : W' ⟶ W) :
 end WeakPullback
 end CategoryTheory
 end
+

@@ -1,7 +1,12 @@
-import HoTTLean.Groupoids.Sigma
-import HoTTLean.ForMathlib.CategoryTheory.Whiskering
-import HoTTLean.ForMathlib.CategoryTheory.NatTrans
-import HoTTLean.ForMathlib.CategoryTheory.MorphismProperty.WideSubcategory
+module
+
+public import HoTTLean.Groupoids.Sigma
+public import HoTTLean.ForMathlib.CategoryTheory.Whiskering
+public import HoTTLean.ForMathlib.CategoryTheory.NatTrans
+public import HoTTLean.ForMathlib.CategoryTheory.MorphismProperty.WideSubcategory
+
+
+@[expose] public section
 
 universe v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -1747,7 +1752,8 @@ lemma equivFun_equivInv (G : ∫ σ ⋙ A ⥤ ∫ B) (hG : G ⋙ forget = pre A 
 lemma equivFun_comp {Δ' : Type u} [Groupoid.{v} Δ'] {σ' : Δ' ⥤ Γ} (τ : Δ' ⥤ Δ) (hτ : τ ⋙ σ = σ')
     (F : Δ ⥤ ∫ pi A B) (hF : F ⋙ forget = σ) :
     equivFun B (τ ⋙ F) (by rw [Functor.assoc, hF, hτ]) =
-    map (eqToHom (by aesop_cat)) ⋙ pre _ τ ⋙ equivFun B F hF := by
+    map (eqToHom (show σ' ⋙ A = τ ⋙ σ ⋙ A by rw [← hτ, Functor.assoc])) ⋙
+      pre (σ ⋙ A) τ ⋙ equivFun B F hF := by
   cases hτ
   simp only [equivFun, pre_comp, eqToHom_refl, map_id_eq, Cat.of_α, Functor.id_comp]
   symm
@@ -1857,3 +1863,4 @@ def UMonomorphicPi : Model.UnstructuredUniverse.PolymorphicPi U.{v} U.{v} U.{v} 
 end
 
 end GroupoidModel
+

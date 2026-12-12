@@ -1,9 +1,14 @@
-import Mathlib.Tactic.Convert
-import HoTTLean.Syntax.Basic
+module
+
+public import Mathlib.Tactic.Convert
+public import HoTTLean.Syntax.Basic
 
 /-! Implementation of simultaneous substitutions
 following Schäfer/Tebbi/Smolka in
 *Autosubst: Reasoning with de Bruijn Terms and Parallel Substitution*. -/
+
+
+@[expose] public section
 
 namespace SynthLean.Expr
 
@@ -328,3 +333,4 @@ theorem subst_of_isClosed {e : Expr χ} (σ : Nat → Expr χ) : e.isClosed → 
   fun h => e.subst_of_isClosed' h (.zero _)
 
 end SynthLean.Expr
+

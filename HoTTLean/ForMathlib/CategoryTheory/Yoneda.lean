@@ -1,6 +1,11 @@
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mathlib.CategoryTheory.Yoneda
 
 /-! Notation for the Yoneda embedding. -/
+
+
+@[expose] public section
 
 namespace CategoryTheory
 
@@ -9,7 +14,7 @@ notation:max "ym(" f ")" => yoneda.map f
 
 open Lean PrettyPrinter in
 @[app_unexpander Functor.obj]
-def Functor.obj.unexpand : Unexpander
+meta def Functor.obj.unexpand : Unexpander
   | `($_ $F $X) =>
     if let .ident _ _ `yoneda _ := F.raw then
       `(y($X))
@@ -19,7 +24,7 @@ def Functor.obj.unexpand : Unexpander
 
 open Lean PrettyPrinter in
 @[app_unexpander Functor.map]
-def Functor.map.unexpand : Unexpander
+meta def Functor.map.unexpand : Unexpander
   | `($_ $F $X) =>
     if let .ident _ _ `yoneda _ := F.raw then
       `(ym($X))
@@ -28,3 +33,4 @@ def Functor.map.unexpand : Unexpander
   | _ => throw ()
 
 end CategoryTheory
+

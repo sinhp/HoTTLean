@@ -1,5 +1,10 @@
-import HoTTLean.Model.Unstructured.UnstructuredUniverse
-import Mathlib.CategoryTheory.NatIso
+module
+
+public import HoTTLean.Model.Unstructured.UnstructuredUniverse
+public import Mathlib.CategoryTheory.NatIso
+
+
+@[expose] public section
 
 universe v u
 
@@ -750,14 +755,17 @@ def polymorphicIdElim (hrwcz0 : Hurewicz cyl U0.tp) [hrwcz0.IsUniform] [hrwcz0.I
     simp only [motiveCtx, polymorphicIdIntro_Id, Category.assoc, Hurewicz.lift_comp_self']
     erw [δ1_substConnection_assoc] -- FIXME simp, rw failed
   reflSubst_jElim {Γ A} a a_tp C c c_tp := calc _
-    _ = cyl.δ1.app Γ ≫ cyl.I.map (reflInst _ a a_tp) ≫
-        hrwcz1.lift (U0.disp (weakenId _ a a_tp) ≫ U0.disp A ≫ c)
-        (P0.substConnection hrwcz0 a a_tp ≫ C) _ := by
+    _ = cyl.δ1.app Γ ≫ cyl.I.map (P0.polymorphicIdIntro.reflInst a a_tp) ≫
+        hrwcz1.lift (U0.disp (P0.polymorphicIdIntro.weakenId a a_tp) ≫ U0.disp A ≫ c)
+        (P0.substConnection hrwcz0 a a_tp ≫ C)
+        (by rw [δ0_substConnection_assoc]; simp [c_tp]) := by
       rw [← δ1_naturality_assoc]
     _ = cyl.δ1.app Γ ≫
     hrwcz1.lift
-      (reflInst _ a a_tp ≫ disp .. ≫ disp .. ≫ c)
-      (cyl.I.map (reflInst _ a a_tp) ≫ P0.substConnection hrwcz0 a a_tp ≫ C) _ := by
+      (P0.polymorphicIdIntro.reflInst a a_tp ≫
+        U0.disp (P0.polymorphicIdIntro.weakenId a a_tp) ≫ U0.disp A ≫ c)
+      (cyl.I.map (P0.polymorphicIdIntro.reflInst a a_tp) ≫ P0.substConnection hrwcz0 a a_tp ≫ C)
+      (by erw [δ0_naturality_assoc, δ0_substConnection_assoc]; simp [c_tp]) := by
       rw [← Hurewicz.lift_comp]
     _ = cyl.δ1.app Γ ≫ cyl.π.app Γ ≫ P0.polymorphicIdIntro.reflInst a a_tp ≫
         U0.disp (P0.polymorphicIdIntro.weakenId a a_tp) ≫ U0.disp A ≫ c := by
@@ -766,3 +774,4 @@ def polymorphicIdElim (hrwcz0 : Hurewicz cyl U0.tp) [hrwcz0.IsUniform] [hrwcz0.I
     _ = c := by simp [reflInst, motiveInst]
 
 end PathType
+

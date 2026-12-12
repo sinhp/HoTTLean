@@ -1,18 +1,23 @@
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
-import Mathlib.CategoryTheory.Groupoid.Discrete
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.Logic.Function.ULift
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
-import Mathlib.Data.Part
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
-import Mathlib.CategoryTheory.Core
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
+public import Mathlib.CategoryTheory.Groupoid.Discrete
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.Logic.Function.ULift
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
+public import Mathlib.Data.Part
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+public import Mathlib.CategoryTheory.Core
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-! This file contains declarations missing from mathlib,
 to be upstreamed. -/
 
+
+
+@[expose] public section
 
 /-
 
@@ -186,7 +191,7 @@ theorem of_iso_isPullback (h : IsPullback fst snd f g) {Q} (i : Q ≅ P) :
 theorem isoPullback_eq_eqToIso_left
     {X Y Z : C} {f f' : X ⟶ Z} (hf : f = f') (g : Y ⟶ Z) [H : HasPullback f g] :
     letI : HasPullback f' g := hf ▸ H
-    isoPullback (fst := pullback.fst f g) (snd := pullback.snd f g) (f := f')
+    isoPullback (fst := pullback.fst f g) (snd := pullback.snd f g) (f := f') (g := g)
       (by subst hf; exact .of_hasPullback f g) =
     eqToIso (by subst hf; rfl) := by subst hf; simp
 
@@ -704,3 +709,4 @@ lemma Subtype.hext {α α' : Sort u} (hα : α ≍ α') {p : α → Prop} {p' : 
   simp only [heq_eq_eq]
   ext
   simpa [← heq_eq_eq]
+

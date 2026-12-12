@@ -1,5 +1,10 @@
-import HoTTLean.Groupoids.UnstructuredModel
-import HoTTLean.ForMathlib.CategoryTheory.RepPullbackCone
+module
+
+public import HoTTLean.Groupoids.UnstructuredModel
+public import HoTTLean.ForMathlib.CategoryTheory.RepPullbackCone
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -721,3 +726,4 @@ def USig.{v₁,v₂,u} : PolymorphicSigma
 
 end GroupoidModel
 end
+

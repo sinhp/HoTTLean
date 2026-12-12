@@ -1,4 +1,10 @@
-import Lean.Meta.Tactic.Simp
+module
+
+public meta import Lean.Meta.Tactic.Simp.Attr
+public import Lean.Meta.Tactic.Simp
+
+
+@[expose] public section
 
 universe u
 
@@ -49,3 +55,4 @@ theorem Expr.sizeOf_pos {χ} (e : Expr χ) : 0 < sizeOf e := by
 register_simp_attr autosubst
 
 end SynthLean
+

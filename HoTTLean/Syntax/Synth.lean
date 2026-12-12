@@ -1,5 +1,10 @@
-import HoTTLean.Syntax.Inversion
-import HoTTLean.Syntax.GCongr
+module
+
+public import HoTTLean.Syntax.Inversion
+public import HoTTLean.Syntax.GCongr
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -149,3 +154,4 @@ theorem WfTm.uniq_tp : E ∣ Γ ⊢[l] t : A → E ∣ Γ ⊢[l'] t : A' → E �
   fun tA tB => tA.tp_eq_synthTp.trans_tp (tA.uniq_lvl tB ▸ tB).tp_eq_synthTp.symm_tp
 
 end SynthLean
+

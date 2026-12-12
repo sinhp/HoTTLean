@@ -1,13 +1,18 @@
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import HoTTLean.ForMathlib.CategoryTheory.WeakPullback
+module
+
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import HoTTLean.ForMathlib.CategoryTheory.WeakPullback
 
 /-!
   This file builds API for showing that a presheaf diagram is a pullback
   by its universal property among representable cones.
 -/
+
+
+@[expose] public section
 
 universe u v u₁ v₁ u₂ v₂
 
@@ -282,3 +287,4 @@ open WeakPullback
 end RepPullbackCone
 
 end Limits
+

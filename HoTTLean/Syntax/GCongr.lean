@@ -1,7 +1,12 @@
-import Mathlib.Tactic.GCongr
-import Batteries.Tactic.Trans
-import HoTTLean.Syntax.EqCtx
-import HoTTLean.Syntax.InversionLemmas
+module
+
+public import Mathlib.Tactic.GCongr
+public import Batteries.Tactic.Trans
+public import HoTTLean.Syntax.EqCtx
+public import HoTTLean.Syntax.InversionLemmas
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -213,3 +218,4 @@ attribute [gcongr] EqTp.subst
 attribute [gcongr] EqTm.subst
 
 end SynthLean
+

@@ -1,13 +1,18 @@
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
-import Mathlib.CategoryTheory.Category.Cat.Limit
+module
 
-import HoTTLean.Model.Unstructured.UnstructuredUniverse
-import HoTTLean.Grothendieck.Groupoidal.IsPullback
-import HoTTLean.Groupoids.IsPullback
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+public import Mathlib.CategoryTheory.Category.Cat.Limit
+
+public import HoTTLean.Model.Unstructured.UnstructuredUniverse
+public import HoTTLean.Grothendieck.Groupoidal.IsPullback
+public import HoTTLean.Groupoids.IsPullback
 
 /-!
 Here we construct universes for the groupoid natural model.
 -/
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -121,3 +126,4 @@ end
 end GroupoidModel
 
 end
+

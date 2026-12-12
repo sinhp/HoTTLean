@@ -1,9 +1,14 @@
-import Mathlib.Tactic.Basic
-import Mathlib.Tactic.Convert
-import Mathlib.Tactic.SimpRw
-import HoTTLean.Syntax.Typing
-import HoTTLean.Tactic.MutualInduction
-import HoTTLean.Tactic.GrindCases
+module
+
+public import Mathlib.Tactic.Basic
+public import Mathlib.Tactic.Convert
+public import Mathlib.Tactic.SimpRw
+public import HoTTLean.Syntax.Typing
+public import HoTTLean.Tactic.MutualInduction
+public import HoTTLean.Tactic.GrindCases
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -583,3 +588,4 @@ theorem Axioms.Wf.atCtx {c Al} : E.Wf → WfCtx E Γ → E c = some Al → E ∣
     simpa [Expr.subst_of_isClosed _ Al.2.1] using (ih Γwf).subst (SubstProof.wfSb_wk Γwf A)
 
 end SynthLean
+

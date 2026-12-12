@@ -1,9 +1,14 @@
-import Mathlib.CategoryTheory.Limits.Shapes.KernelPair
-import HoTTLean.ForMathlib
-import HoTTLean.ForMathlib.Tactic.CategoryTheory.FunctorMap
-import HoTTLean.ForMathlib.CategoryTheory.RepPullbackCone
-import HoTTLean.ForMathlib.CategoryTheory.WeakPullback
-import Mathlib.Tactic.DepRewrite
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.KernelPair
+public import HoTTLean.ForMathlib
+public import HoTTLean.ForMathlib.Tactic.CategoryTheory.FunctorMap
+public import HoTTLean.ForMathlib.CategoryTheory.RepPullbackCone
+public import HoTTLean.ForMathlib.CategoryTheory.WeakPullback
+public import Mathlib.Tactic.DepRewrite
+
+
+@[expose] public section
 
 universe v u
 
@@ -447,7 +452,7 @@ structure PolymorphicIdIntro (U0 U1 : UnstructuredUniverse Ctx) where
     Id (A := σ ≫ A) (σ ≫ a0) (σ ≫ a1) (by cat_disch) (by cat_disch) = σ ≫ Id a0 a1 a0_tp a1_tp)
   (refl : ∀ {Γ} {A : Γ ⟶ U0.Ty} (a : Γ ⟶ U0.Tm), a ≫ U0.tp = A → (Γ ⟶ U1.Tm))
   (refl_comp : ∀ {Γ Δ} (σ : Δ ⟶ Γ) {A : Γ ⟶ U0.Ty} (a : Γ ⟶ U0.Tm)
-    (a_tp : a ≫ U0.tp = A), refl (σ ≫ a) (by cat_disch) = σ ≫ refl a a_tp)
+    (a_tp : a ≫ U0.tp = A), refl (A := σ ≫ A) (σ ≫ a) (by cat_disch) = σ ≫ refl a a_tp)
   (refl_tp : ∀ {Γ} {A : Γ ⟶ U0.Ty} (a : Γ ⟶ U0.Tm) (a_tp : a ≫ U0.tp = A),
     refl a a_tp ≫ U1.tp = Id a a a_tp a_tp)
 
@@ -543,15 +548,21 @@ open PolymorphicIdIntro
 
 attribute [simp] jElim_tp reflSubst_jElim
 
+theorem idRec_r_tp_aux {i : PolymorphicIdIntro U0 U1} {Γ : Ctx}
+    {A : Γ ⟶ U0.Ty} (a : Γ ⟶ U0.Tm) (a_tp : a ≫ U0.tp = A)
+    (I : U0.ext A ⟶ U1.Ty) (I_eq : I = i.weakenId a a_tp) :
+    i.refl a a_tp ≫ U1.tp = U0.sec A a a_tp ≫ I := by
+  simp [I_eq, ← Id_comp]
+
 variable {i} {U2 : UnstructuredUniverse Ctx} (e : PolymorphicIdElim i U2)
   {Γ Δ} (σ : Δ ⟶ Γ)
   {A : Γ ⟶ U0.Ty} (a : Γ ⟶ U0.Tm) (a_tp : a ≫ U0.tp = A)
-  (I : U0.ext A ⟶ U1.Ty) (I_eq : I = i.weakenId a a_tp := by rfl)
+  (I : U0.ext A ⟶ U1.Ty) (I_eq : I = i.weakenId a a_tp)
   (M : U1.ext I ⟶ U2.Ty)
   (r : Γ ⟶ U2.Tm)
   (r_tp : r ≫ U2.tp =
     -- TODO: by>
-    U1.substCons (U0.sec A a a_tp) I (i.refl a a_tp) (by simp [I_eq, ← Id_comp]) ≫ M)
+    U1.substCons (U0.sec A a a_tp) I (i.refl a a_tp) (idRec_r_tp_aux a a_tp I I_eq) ≫ M)
   (b : Γ ⟶ U0.Tm) (b_tp : b ≫ U0.tp = A)
   (h : Γ ⟶ U1.Tm) (h_tp : h ≫ U1.tp = i.Id a b a_tp b_tp)
 
@@ -606,3 +617,4 @@ end
 end UnstructuredUniverse
 
 end Model
+
