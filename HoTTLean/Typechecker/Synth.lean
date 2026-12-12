@@ -49,21 +49,21 @@ partial def lookupAxiom (E : Q(Axioms Lean.Name)) (c : Q(Lean.Name)) : Lean.Meta
     match b with
     | ~q(true) =>
       return Sum.inl ⟨q($A), q($l), q(by as_aux_lemma =>
-        have : $c' = $c := by rwa [decide_eq_true_iff] at *
+        have : $c' = $c := by rw [decide_eq_true_iff] at *; assumption
         simp +zetaDelta [this, ($A_cl), ($l_le)]
       )⟩
     | ~q(false) =>
       match ← lookupAxiom q($E') q($c) with
       | .inl ⟨A, l, h⟩ =>
         return .inl ⟨A, l, q(by as_aux_lemma =>
-          have : $c' ≠ $c := by rwa [decide_eq_false_iff_not] at *
+          have : $c' ≠ $c := by rw [decide_eq_false_iff_not] at *; assumption
           have ⟨h, eq⟩ := $h
           refine ⟨h, ?_⟩
           simpa +zetaDelta [CheckedAx.snocAxioms, Axioms.snoc, this.symm] using eq
         )⟩
       | .inr h =>
         return .inr q(by as_aux_lemma =>
-          have : $c' ≠ $c := by rwa [decide_eq_false_iff_not] at *
+          have : $c' ≠ $c := by rw [decide_eq_false_iff_not] at *; assumption
           simpa +zetaDelta [CheckedAx.snocAxioms, Axioms.snoc, this.symm] using $h
         )
     | _ =>

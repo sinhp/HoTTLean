@@ -150,7 +150,7 @@ lemma cartesianNatTrans_fstProj {E B E' B' : C} (P : UvPoly E B) (P' : UvPoly E'
     (P.cartesianNatTrans P' b e pb).app X ≫ P'.fstProj X = P.fstProj X ≫ b := by
   let m := whiskerRight (Over.starPullbackIsoStar e).inv (pushforward P.p) ≫
     whiskerLeft (Over.star E') (pushforwardPullbackIsoSquare pb.flip).inv
-  simp [UvPoly.apply, fstProj, functor, cartesianNatTrans, pullbackForgetTwoSquare, Adjunction.id, Over.mapForget, TwoSquare.vComp, TwoSquare.mk, TwoSquare.natTrans, mateEquiv]
+  simp [UvPoly.apply, fstProj, functor, cartesianNatTrans, pullbackForgetTwoSquare, Adjunction.id, Over.mapForget, TwoSquare.vComp, TwoSquare.mk, mateEquiv]
   rw [← Category.assoc]
   change (m.app X).left ≫ pullback.fst (P'.fstProj X) b ≫ P'.fstProj X = P.fstProj X ≫ b
   rw [pullback.condition, ← Category.assoc]; congr 1
@@ -213,8 +213,7 @@ theorem fan_snd_map' {E B E' B' : C} {P : UvPoly E B} {P' : UvPoly E' B'}
   set p : sE ⋙ pfwd ⋙ UB ⟶ sE' ⋙ p'fwd ⋙ UB' :=
     P.cartesianNatTrans P' b e hp
   have p_eq : whiskerRight y1 UB ≫ whiskerLeft (sE' ⋙ p'fwd) bγ = p := by
-    simp [y1, associator_eq_id, bγ, p, cartesianNatTrans, TwoSquare.vComp, TwoSquare.mk,
-      TwoSquare.natTrans]
+    simp [y1, associator_eq_id, bγ, p, cartesianNatTrans, TwoSquare.vComp]
     conv_lhs => apply Category.id_comp
     slice_rhs 2 6 => apply Category.id_comp
     slice_rhs 4 5 => apply Category.comp_id
@@ -317,7 +316,7 @@ theorem fan_snd_map' {E B E' B' : C} {P : UvPoly E B} {P' : UvPoly E' B'}
       rw [← whiskerLeft_comp, whiskerLeft_comp_whiskerRight, whiskerLeft_comp, id_whiskerLeft']
   have := congr($(this).app A)
   simp [UE, eγ, Over.pullbackForgetTriangle, Over.pullbackForgetTwoSquare,
-    Adjunction.id, TwoSquare.natTrans, Over.mapForget] at this
+    Adjunction.id, Over.mapForget] at this
   slice_lhs 1 2 => rw [← this]
   slice_lhs 2 3 => apply Category.comp_id
   simp [α, Over.starPullbackIsoStar]
