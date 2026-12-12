@@ -1,10 +1,7 @@
 import Lake
 open Lake DSL
 
-require Poly from git "https://github.com/witt3rd/Poly" @ "07b9bd9770439d45e1444397ddd568c1e25e7122"
-
-require mathlib from git
-  "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0"
+require Poly from git "https://github.com/witt3rd/Poly" @ "cb60bec9b6ce84a77cbbfa8ac5f0fde1eb27e38d"
 
 meta if get_config? env = some "dev" then
 require «doc-gen4» from git
