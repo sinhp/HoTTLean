@@ -302,7 +302,12 @@ lemma pathFibObj_unpath (x) : pathFibObj (unpath_comp_forgetToGrpd a0_tp a1_tp p
 
 set_option backward.isDefEq.respectTransparency false in
 lemma mapFiber_unpath_ft (x) : PGrpd.mapFiber (unpath a0_tp a1_tp p_tp) (ft x) =
-    eqToHom (by simp [PGrpd.mapObjFiber, unpath, PGrpd.objFiber]) ≫
+    eqToHom (by
+      simp only [PGrpd.mapObjFiber, unpath, PGrpd.objFiber, PGrpd.forgetToGrpd,
+        Functor.Grothendieck.forget_map, Functor.Grothendieck.functorTo_obj_fiber,
+        Functor.Grothendieck.functorTo_map_base, Functor.comp_map, Prod.snd_map,
+        ft, ff, unpathFibObj]
+      erw [A.map_id]; rfl) ≫
     (PGrpd.objFiber' p_tp x).as := by
   dsimp [unpath, PGrpd.mapFiber]
   simp

@@ -1,4 +1,5 @@
 import Mathlib.Tactic.GCongr
+import Batteries.Tactic.Trans
 import HoTTLean.Syntax.EqCtx
 import HoTTLean.Syntax.InversionLemmas
 

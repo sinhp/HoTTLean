@@ -1443,7 +1443,7 @@ set_option backward.isDefEq.respectTransparency false in
 @[simp] def compAsSmallFunctorEquivalenceFunctor :
     ∫(F ⋙ Cat.asSmallFunctor.{w}) ⥤ ∫ F :=
   functorTo (forget _) (fun X => (AsSmall.down.obj X.fiber)) (fun f => (AsSmall.down.map f.fiber))
-  (by intros; simp; apply eqToHom_map) -- FIXME: eqToHom_map does not fire under simp
+  (by intro X; simp; exact eqToHom_map AsSmall.down _)
   (by
     intros
     simp [Functor.map_comp, eqToHom_map, Cat.asSmallFunctor, forget])

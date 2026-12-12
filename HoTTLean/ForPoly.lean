@@ -156,6 +156,36 @@ lemma cartesianNatTrans_fstProj {E B E' B' : C} (P : UvPoly E B) (P' : UvPoly E'
   rw [pullback.condition, ← Category.assoc]; congr 1
   simpa [fstProj, UvPoly.apply, functor] using Over.w (m.app X)
 
+omit [HasTerminal C] in
+private lemma pullbackComp_inv_app_left_snd {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (A : Over Z) :
+    ((Over.pullbackComp f g).inv.app A).left ≫ pullback.snd A.hom (f ≫ g) =
+      pullback.snd (pullback.snd A.hom g) f :=
+  Over.w ((Over.pullbackComp f g).inv.app A)
+
+omit [HasTerminal C] in
+private lemma pullbackComp_hom_app_left_snd {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (A : Over Z) :
+    ((Over.pullbackComp f g).hom.app A).left ≫ pullback.snd (pullback.snd A.hom g) f =
+      pullback.snd A.hom (f ≫ g) :=
+  Over.w ((Over.pullbackComp f g).hom.app A)
+
+omit [HasTerminal C] in
+private lemma pullbackComp_inv_app_left_fst {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (A : Over Z) :
+    ((Over.pullbackComp f g).inv.app A).left ≫ pullback.fst A.hom (f ≫ g) =
+      pullback.fst (pullback.snd A.hom g) f ≫ pullback.fst A.hom g := by
+  simp [Over.pullbackComp, Over.mapPullbackAdj, Over.mapComp, conjugateIsoEquiv, conjugateEquiv,
+    Adjunction.comp]
+
+omit [HasTerminal C] in
+private lemma pullbackComp_hom_app_left_fst_fst {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (A : Over Z) :
+    ((Over.pullbackComp f g).hom.app A).left ≫ pullback.fst (pullback.snd A.hom g) f ≫
+      pullback.fst A.hom g = pullback.fst A.hom (f ≫ g) := by
+  rw [← pullbackComp_inv_app_left_fst, ← Category.assoc]
+  have h : ((Over.pullbackComp f g).hom.app A).left ≫ ((Over.pullbackComp f g).inv.app A).left =
+      𝟙 _ := by
+    change ((Over.pullbackComp f g).hom.app A ≫ (Over.pullbackComp f g).inv.app A).left = 𝟙 _
+    simp
+  rw [h, Category.id_comp]
+
 open ExponentiableMorphism Functor in
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -199,20 +229,62 @@ theorem fan_snd_map' {E B E' B' : C} {P : UvPoly E B} {P' : UvPoly E' B'}
     whiskerLeft (sE' ⋙ p'fwd ⋙ p'bk) eγ
   have : r.app A = pullback.map (P.fstProj A) P.p (P'.fstProj A) P'.p
       (p.app A) e b (by simp [p]) hp.w := by
-    simp [r, UE, bb, eγ, sE', UE', pbk, p'bk, Over.pullbackComp, Over.pullbackForgetTriangle,
-      Over.pullbackForgetTwoSquare, Over.pullback, Adjunction.id, Over.mapForget,
-      TwoSquare.natTrans]
-    slice_lhs 5 5 => exact (pullback_map_eq_eqToHom rfl hp.w).symm
-    slice_lhs 10 10 => enter [2,2,2,2]; apply Category.comp_id
-    ext <;> simp [pullback.map, Category.assoc, ← p_eq, UB, bγ,
-      Over.pullbackForgetTriangle, Over.pullbackForgetTwoSquare, Adjunction.id,
-      TwoSquare.natTrans, Over.mapForget]
-    all_goals simp [fstProj, UvPoly.apply, functor, pfwd, p'fwd, sE, sE']
-    · erw [pullback.lift_fst_assoc]
-      simp only [Category.assoc]
-      congr 2
-      exact (Category.id_comp _).symm
-    · erw [pullback.lift_snd_assoc]
+    have heq_left : ((eqToIso (congrArg (fun h : E ⟶ B' => Over.pullback h) hp.w)).hom.app
+          (p'fwd.obj (sE'.obj A))).left =
+        pullback.map (p'fwd.obj (sE'.obj A)).hom (P.p ≫ b) (p'fwd.obj (sE'.obj A)).hom (e ≫ P'.p)
+          (𝟙 _) (𝟙 E) (𝟙 B') (by simp) (by simpa using hp.w) := by
+      have hgen : ∀ (g₁ g₂ : E ⟶ B') (hg : g₁ = g₂),
+          ((eqToIso (congrArg (fun h : E ⟶ B' => Over.pullback h) hg)).hom.app
+            (p'fwd.obj (sE'.obj A))).left =
+          pullback.map (p'fwd.obj (sE'.obj A)).hom g₁ (p'fwd.obj (sE'.obj A)).hom g₂
+            (𝟙 _) (𝟙 E) (𝟙 B') (by simp) (by simpa using hg) := by
+        rintro g _ rfl
+        have hmap : pullback.map (p'fwd.obj (sE'.obj A)).hom g
+              (p'fwd.obj (sE'.obj A)).hom g
+              (𝟙 _) (𝟙 E) (𝟙 B') (by simp) (by simp) = 𝟙 _ := by
+          apply pullback.hom_ext <;> simp [pullback.map]
+        rw [hmap]; simp
+      exact hgen (P.p ≫ b) (e ≫ P'.p) hp.w
+    have heγ : (Over.pullbackForgetTriangle e).app ((Over.pullback P'.p).obj (p'fwd.obj (sE'.obj A))) =
+        pullback.fst (pullback.snd (p'fwd.obj (sE'.obj A)).hom P'.p) e := by
+      simp [Over.pullbackForgetTriangle, Over.pullbackForgetTwoSquare, Adjunction.id,
+        Over.mapForget]
+    apply pullback.hom_ext
+    · rw [pullback.map]; erw [pullback.lift_fst]
+      simp only [r, UE, bb, eγ, pbk, p'bk, bbk, ebk, whiskerRight_app, whiskerLeft_app,
+        NatTrans.comp_app, Iso.trans_hom, Iso.symm_hom, Over.forget_map, Over.comp_left,
+        Functor.comp_obj, Category.assoc, heγ]
+      rw [pullbackComp_hom_app_left_fst_fst, heq_left,
+          pullback.map, pullback.lift_fst, Category.comp_id, pullbackComp_inv_app_left_fst]
+      have hpbk : ((Over.pullback P.p).map (y1.app A)).left ≫
+            pullback.fst (pullback.snd (p'fwd.obj (sE'.obj A)).hom b) P.p =
+          pullback.fst (pfwd.obj (sE.obj A)).hom P.p ≫ (y1.app A).left := by
+        dsimp [Over.pullback]; exact pullback.lift_fst ..
+      rw [← Category.assoc ((Over.pullback P.p).map (y1.app A)).left, hpbk, Category.assoc]
+      have hpA : (y1.app A).left ≫ pullback.fst (p'fwd.obj (sE'.obj A)).hom b = p.app A := by
+        have h := congrArg (fun t => t.app A) p_eq
+        simp [UB, bγ, Over.pullbackForgetTriangle, Over.pullbackForgetTwoSquare,
+          Adjunction.id, Over.mapForget] at h
+        erw [Category.id_comp] at h
+        exact h
+      rw [hpA]
+      rfl
+    · rw [pullback.map]; erw [pullback.lift_snd]
+      simp only [r, UE, bb, eγ, pbk, p'bk, bbk, ebk, whiskerRight_app, whiskerLeft_app,
+        NatTrans.comp_app, Iso.trans_hom, Iso.symm_hom, Over.forget_map, Over.comp_left,
+        Functor.comp_obj, Category.assoc, heγ]
+      rw [pullback.condition,
+          ← Category.assoc ((Over.pullbackComp e P'.p).hom.app _).left,
+          pullbackComp_hom_app_left_snd, heq_left, pullback.map,
+          pullback.lift_snd_assoc, Category.comp_id,
+          ← Category.assoc ((Over.pullbackComp P.p b).inv.app _).left,
+          pullbackComp_inv_app_left_snd]
+      have hpbk : ((Over.pullback P.p).map (y1.app A)).left ≫
+            pullback.snd (pullback.snd (p'fwd.obj (sE'.obj A)).hom b) P.p =
+          pullback.snd (pfwd.obj (sE.obj A)).hom P.p :=
+        Over.w ((Over.pullback P.p).map (y1.app A))
+      rw [← Category.assoc ((Over.pullback P.p).map (y1.app A)).left, hpbk]
+      rfl
   let Z : sE ⋙ pfwd ⋙ pbk ⋙ UE ⟶ sE ⋙ UE :=
     whiskerRight (sE.whiskerLeft (ev P.p)) UE
   let Z' : sE' ⋙ p'fwd ⋙ p'bk ⋙ UE' ⟶ sE' ⋙ UE' :=
@@ -375,9 +447,9 @@ lemma snd'_mk' (b : Γ ⟶ B) {R f g} (H : IsPullback (P := R) f g b P.p) (x : R
   · simp [partialProd.snd, partialProd.cone, snd'_eq]
     simp only [← Category.assoc]; congr! 2
     simp [comparison]; ext <;> simp
-  · slice_rhs 1 0 => skip
-    refine .symm <| .trans ?_ (Category.id_comp _); congr! 1
-    rw [Iso.comp_inv_eq_id]; ext <;> simp
+  · have hinv : H'.isoPullback.hom ≫ (pullback.congrHom (by simp) rfl).hom ≫ H.isoPullback.inv = 𝟙 R := by
+      rw [← Category.assoc, Iso.comp_inv_eq_id]; ext <;> simp
+    rw [← Category.assoc, ← Category.assoc, Category.assoc H'.isoPullback.hom, hinv, Category.id_comp]
 
 lemma snd_mk_heq (b : Γ ⟶ B) (x : pullback b P.p ⟶ X) :
     snd P X (mk P X b x) ≍ x := by

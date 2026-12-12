@@ -703,8 +703,7 @@ theorem mem_ofType_ofTerm_subst' {full}
     refine ⟨_, (ihA llen.1 σ).1 hA, _, ?_, rfl⟩
     rw [← CSb.up_toSb]; exact (ihB llen.2 (σ.up llen.1 A)).1 hB
   case Id.left ihA iha ihb =>
-    obtain := I.mem_ofType_Id.1 H; simp at H llen
-    obtain ⟨A, hA, a, ha, b, hb, eq, eq', rfl⟩ := H
+    obtain ⟨A, hA, a, ha, b, hb, eq, eq', rfl⟩ := I.mem_ofType_Id.1 H
     simp only [Expr.subst, comp_mkId, mem_ofType_Id]
     refine ⟨_, (ihA llen σ).1 hA, _, (iha llen σ).2 ha, _, (ihb llen σ).2 hb, ?_, ?_, rfl⟩
       <;> simp [eq, eq']

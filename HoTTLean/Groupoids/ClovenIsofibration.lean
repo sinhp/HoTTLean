@@ -634,7 +634,7 @@ variable {A' : Type u₁} [Category.{v₁} A']
 def isoComp : ClovenIsofibration F' :=
   ofEq (comp (iso ..) IF) F' hF'.symm
 
-instance : IsSplit (isoComp IF i F' hF') :=
+instance isoComp.instIsSplit : IsSplit (isoComp IF i F' hF') :=
   inferInstanceAs (ofEq ..).IsSplit
 
 end isoComp
@@ -688,6 +688,6 @@ def tpClovenIsofibration : (GroupoidModel.U.{u}.tp).ClovenIsofibration :=
 set_option backward.isDefEq.respectTransparency false in
 instance : IsSplit tpClovenIsofibration := by
   dsimp only [tpClovenIsofibration]
-  infer_instance
+  exact isoComp.instIsSplit (Functor.ClovenIsofibration.forget _) _ _ _
 
 end GroupoidModel
