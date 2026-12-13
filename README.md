@@ -28,6 +28,7 @@ Relevant papers to this project are listed below
 Mathematics in Lean](https://voidma.in/assets/papers/2026nawrocki_certifying_proof_assistant_synthetic_mathematics_lean.pdf)
 - [Path Types in Algebraic Type Theory](https://arxiv.org/abs/2601.06567v1)
 - [Polynomial Functors in π-clans for the Semantics of Type Theory](https://arxiv.org/pdf/2602.05689)
+- [HoTTLean: Formalizing the groupoid model of MLTT](https://hott-uf.github.io/2026/abstracts/HoTTUF_2026_paper_4.pdf)
 
 ### Dependencies
 
