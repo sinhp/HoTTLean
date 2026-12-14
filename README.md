@@ -54,9 +54,9 @@ lake test
 
 Examples demonstrating the usage of SynthLean (for internal reasoning)
 and of our model definitions (for external reasoning)
-can be found under `test/`:
-- `test/unitt` specifies a type theory with a unit type.
-- `test/hott0` defines HoTT0,
+can be found under `HoTTLeanTest/`:
+- `HoTTLeanTest/unitt` specifies a type theory with a unit type.
+- `HoTTLeanTest/hott0` defines HoTT0,
   a version of HoTT where univalence only holds for h-sets.
 
 ### Can I contribute to HoTTLean?

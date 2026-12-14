@@ -1,13 +1,11 @@
 import Lake
 open Lake DSL
 
-require Poly from git "https://github.com/sinhp/Poly" @ "master"
-
-require checkdecls from git "https://github.com/PatrickMassot/checkdecls.git"
+require Poly from git "https://github.com/witt3rd/Poly" @ "cb60bec9b6ce84a77cbbfa8ac5f0fde1eb27e38d"
 
 meta if get_config? env = some "dev" then
 require «doc-gen4» from git
-  "https://github.com/leanprover/doc-gen4" @ "v4.25.0-rc2"
+  "https://github.com/leanprover/doc-gen4" @ "v4.36.0"
 
 package hottlean where
   -- Settings applied to both builds and interactive editing
@@ -37,4 +35,4 @@ lean_lib HoTTLean where
   needs := #[Prelude]
 
 @[test_driver]
-lean_lib test where
+lean_lib HoTTLeanTest where
