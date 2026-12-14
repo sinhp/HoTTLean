@@ -5,7 +5,8 @@ Hofmann and Streicher \cite{hofmannstreicher1996} and Awodey \cite{awodey2023hof
 To interpret the type constructors,
 we will make use of the weak factorization system on $\grpd$ -
 which comes from restricting the ``classical Quillen model structure'' on
-$\cat$ \cite{joyalnlabmodelstructuresoncat} to $\grpd$.
+$\cat$ \cite{joyalnlabmodelstructuresoncat} to $\grpd$ -
+and show that the class of split isofibrations forms a $\pi$-clan on $\grpd$.
 
 \medskip
 
@@ -202,6 +203,8 @@ $\cat$ \cite{joyalnlabmodelstructuresoncat} to $\grpd$.
 \section{Groupoid fibrations}
 
 \begin{defn}[Fibration]\label{defn:GroupoidFibration}
+  \lean{CategoryTheory.Functor.ClovenIsofibration, CategoryTheory.Functor.ClovenIsofibration.IsSplit, CategoryTheory.Grpd.SplitIsofibration}
+  \leanok
   Let $p : \catC_{1} \to \catC_{0}$ be a functor.
   We say $p$ is a \textit{split Grothendieck fibration}
   if we have a dependent function $\lift{a}{f}$ satisfying the following:
@@ -240,6 +243,8 @@ we have a morphism $(f, \id_{A \, f \, a}) : (x, a) \to (y, A \, f \, a)$
 lifting $f$. Furthermore
 
 \begin{prop}\label{prop:GroupoidFibrationClassified}
+  \lean{CategoryTheory.Functor.ClovenIsofibration.grothendieckClassifierIso, CategoryTheory.Grpd.SplitIsofibration.grothendieckClassifierIso}
+  \leanok
   There is an adjoint equivalence
  % https://q.uiver.app/#q=WzAsMixbMCwwLCJbXFxHYSwgXFxncnBkXSJdLFsyLDAsIlxcRmliX1xcR2EiXSxbMCwxLCJcXGRpc3B7fSIsMCx7Im9mZnNldCI6LTJ9XSxbMSwwLCJcXHRleHRzZntmaWJlcn0iLDAseyJvZmZzZXQiOi0yfV0sWzAsMSwiXFxzaW1lcSIsMSx7InN0eWxlIjp7ImJvZHkiOnsibmFtZSI6Im5vbmUifSwiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dXQ==
   \begin{center}\begin{tikzcd}
@@ -298,6 +303,8 @@ instead of fibrations.
 \medskip
 
 \begin{cor}[Fibrations are stable under pullback]\label{prop:GroupoidFibrationPullbackStable}
+  \lean{CategoryTheory.Grpd.instIsStableUnderBaseChangeSplitIsofibration}
+  \leanok
   % https://q.uiver.app/#q=WzAsNCxbMCwwLCJbXFxHYSwgXFxncnBkXSJdLFsyLDAsIlxcRmliX1xcR2EiXSxbMCwxLCJbXFxEZSwgXFxncnBkXSJdLFsyLDEsIlxcRmliX1xcRGUiXSxbMSwwLCJcXHRleHRzZntmaWJlcn0iLDJdLFswLDIsIlxcY2lyYyBcXHNpIiwyXSxbMiwzLCJcXGRpc3B7fSIsMl0sWzEsMywiXFxzaV4qIiwwLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoiZGFzaGVkIn19fV1d
   \begin{center}\begin{tikzcd}
     {[\Ga, \grpd]} && {\Fib_\Ga} \\
@@ -361,6 +368,8 @@ Thus we again define these as operations on classifiers $[\Ga,\grpd]$.
 \medskip
 
 \begin{prop}[Fibrations are closed under composition]\label{prop:GroupoidFibrationComposition}
+  \lean{CategoryTheory.Grpd.instIsMultiplicativeSplitIsofibration}
+  \leanok
   The corresponding fact about fibrations is that
   the composition of two fibrations is a fibration.
   % https://q.uiver.app/#q=WzAsMyxbMCwwLCJcXFhpIl0sWzAsMSwiXFxEZSJdLFsxLDEsIlxcR2EiXSxbMCwxLCIiLDAseyJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJlcGkifX19XSxbMSwyLCIiLDAseyJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJlcGkifX19XSxbMCwyLCIiLDIseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJkYXNoZWQifSwiaGVhZCI6eyJuYW1lIjoiZXBpIn19fV1d
@@ -473,6 +482,8 @@ whereas an object in $\Ga \cdot {\Si_{A}(B)}$ would instead be $(x,(a,b))$.
 \medskip
 
 \begin{cor}[Fibrations are closed under pushforward]\label{prop:GroupoidFibrationPushforward}
+  \lean{CategoryTheory.Grpd.instHasPushforwardsSplitIsofibration, CategoryTheory.Grpd.instIsStableUnderPushforwardsSplitIsofibration, CategoryTheory.MorphismProperty.pullbackPushforwardAdjunction}
+  \leanok
   Stated in terms of fibrations, we have
   % https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFhpIl0sWzAsMSwiXFxEZSJdLFsxLDEsIlxcR2EiXSxbMSwwLCJcXEdhXyEgXFxzaV8qIFxcdGF1Il0sWzAsMSwiXFx0YXUiLDIseyJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJlcGkifX19XSxbMSwyLCJcXHNpIiwyLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoiZXBpIn19fV0sWzMsMiwiXFxzaV8qIFxcdGF1IiwwLHsic3R5bGUiOnsiaGVhZCI6eyJuYW1lIjoiZXBpIn19fV1d
   \begin{center}\begin{tikzcd}
@@ -521,10 +532,24 @@ whereas an object in $\Ga \cdot {\Si_{A}(B)}$ would instead be $(x,(a,b))$.
 \medskip
 
 \begin{prop}[All objects are fibrant]\label{prop:GroupoidObjectsFibrant}
+  \lean{CategoryTheory.Grpd.instHasObjectsSplitIsofibration}
+  \leanok
   Let $\terminal$ denote the terminal groupoid,
   namely that with a single object and morphism.
   Then the unique map $\Ga \to \terminal$ is a fibration.
 \end{prop}
+
+\medskip
+
+\begin{cor}[Split isofibrations form a $\pi$-clan]\label{cor:GroupoidPiClan}
+  \lean{CategoryTheory.Clan, CategoryTheory.PiClan, CategoryTheory.Grpd.instClanSplitIsofibration, CategoryTheory.Grpd.instPiClanSplitIsofibration}
+  \leanok
+  \uses{defn:GroupoidFibration,prop:GroupoidFibrationPullbackStable,prop:GroupoidFibrationComposition,prop:GroupoidFibrationPushforward,prop:GroupoidObjectsFibrant}
+  The class of split isofibrations in $\grpd$ contains all morphisms to terminal objects,
+  is closed under composition and isomorphisms, admits pullbacks along arbitrary functors
+  stable under base change, and admits pushforwards along split isofibrations that are
+  again split isofibrations. Thus $(\grpd, \mathsf{SplitIsofibration})$ forms a $\pi$-clan.
+\end{cor}
 
 \medskip
 

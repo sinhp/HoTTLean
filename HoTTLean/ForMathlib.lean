@@ -19,8 +19,10 @@ to be upstreamed. -/
 This comment space is for notes about mathlib definitions/theorems that should be fixed, refactored,
 or redesigned.
 
-- AsSmall.down and AsSmall.up should have their universe level order changed so that the third value comes first.
-- currently I often write AsSmall.{_,_,w} because the first two can be inferred but not the max universe.
+- AsSmall.down and AsSmall.up should have their universe level order changed so that the third
+  value comes first.
+- currently I often write AsSmall.{_,_,w} because the first two can be inferred but not the max
+  universe.
 
 -/
 
@@ -567,42 +569,11 @@ lemma ofYoneda_isPullback {C : Type u} [Category.{v} C] {TL TR BL BR : C}
     · specialize h (some .right)
       exact h
 
-variable {C : Type u₁} [SmallCategory C] {F G : Cᵒᵖ ⥤ Type u₁}
-  (app : ∀ {X : C}, (yoneda.obj X ⟶ F) → (yoneda.obj X ⟶ G))
-  (naturality : ∀ {X Y : C} (f : X ⟶ Y) (α : yoneda.obj Y ⟶ F),
-    app (yoneda.map f ≫ α) = yoneda.map f ≫ app α)
-
-variable (F) in
-/--
-  A presheaf `F` on a small category `C` is isomorphic to
-  the hom-presheaf `Hom(y(•),F)`.
--/
-def yonedaIso : yoneda.op ⋙ yoneda.obj F ≅ F :=
-  NatIso.ofComponents (fun _ => Equiv.toIso yonedaEquiv)
-    (fun f => by
-      ext α
-      exact (yonedaEquiv_naturality' α f).symm)
-
-def yonedaIsoMap : yoneda.op ⋙ yoneda.obj F ⟶ yoneda.op ⋙ yoneda.obj G where
-  app _ := ↾app
-  naturality _ _ _ := by ext α; apply naturality
-
-/-- Build natural transformations between presheaves on a small category
-  by defining their action when precomposing by a morphism with
-  representable domain -/
-def NatTrans.yonedaMk : F ⟶ G :=
-  (yonedaIso F).inv ≫ yonedaIsoMap app naturality ≫ (yonedaIso G).hom
-
-theorem NatTrans.yonedaMk_app {X : C} (α : yoneda.obj X ⟶ F) :
-    α ≫ yonedaMk app naturality = app α := by
-  rw [← yonedaEquiv.apply_eq_iff_eq, yonedaEquiv_comp]
-  simp [yonedaMk, yonedaIso, yonedaIsoMap]
-
 namespace Functor
 
-theorem precomp_heq_of_heq_id {A B : Type u} {C : Type*} [Category.{v} A] [Category.{v} B] [Category C]
-    (hAB : A = B) (h0 : HEq (inferInstance : Category A) (inferInstance : Category B)) {F : A ⥤ B}
-    (h : HEq F (𝟭 B)) (G : B ⥤ C) : HEq (F ⋙ G) G := by
+theorem precomp_heq_of_heq_id {A B : Type u} {C : Type*} [Category.{v} A] [Category.{v} B]
+    [Category C] (hAB : A = B) (h0 : HEq (inferInstance : Category A) (inferInstance : Category B))
+    {F : A ⥤ B} (h : HEq F (𝟭 B)) (G : B ⥤ C) : HEq (F ⋙ G) G := by
   subst hAB
   subst h0
   subst h
