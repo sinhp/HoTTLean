@@ -27,8 +27,8 @@ def uHomSeqHomSucc' (i : Nat) (h : i < 3) :
   | (n+3) => by omega
 
 /--
-  The groupoid natural model with three nested representable universes
-  within the ambient natural model.
+  The unstructured groupoid model with three nested universes
+  within the ambient groupoid universe.
 -/
 def uHomSeq : UHomSeq Ctx.{4} where
   length := 3

@@ -10,10 +10,11 @@ It currently contains the following components:
 - **SynthLean**, a proof assistant for these deeply embedded theories
   (`HoTTLean.Frontend`).
   It includes a certifying typechecker (`HoTTLean.Typechecker`).
-- Natural model semantics of MLTT in presheaf categories (`HoTTLean.Model`)
-  and a proof that this semantics is sound for the syntax (`ofType_ofTerm_sound`).
-
-- A `sorry`-free construction of the groupoid model of type theory with Π, Σ, Id types (`HoTTLean.Groupoids`).
+- Structured π-clan semantics of MLTT (`HoTTLean.Model.Structured`) alongside elementary
+  unstructured models (`HoTTLean.Model.Unstructured`), and a proof that this semantics is
+  sound for the syntax (`ofType_ofTerm_sound`).
+- A `sorry`-free construction of the groupoid π-clan model of type theory with Π, Σ, and Id
+  types (`HoTTLean.Groupoids`, `HoTTLean.Groupoids.StructuredModel`).
 - Pieces of general mathematics and category theory
   such as the Grothendieck construction for groupoids
   (`HoTTLean.ForMathlib`, `HoTTLean.Grothendieck`, `HoTTLean.Pointed`).
@@ -21,8 +22,8 @@ It currently contains the following components:
 
 Documentation of the Lean code can be found
 [here](https://sinhp.github.io/HoTTLean/docs/).
-(We also have [a blueprint](https://sinhp.github.io/HoTTLean/),
-but it is very outdated.)
+We also maintain [a blueprint](https://sinhp.github.io/HoTTLean/) covering π-clan
+polynomials, structured universe semantics, interpretation soundness, and the groupoid model.
 Relevant papers to this project are listed below
 - [A Certifying Proof Assistant for Synthetic
 Mathematics in Lean](https://voidma.in/assets/papers/2026nawrocki_certifying_proof_assistant_synthetic_mathematics_lean.pdf)
@@ -54,9 +55,10 @@ lake test
 
 Examples demonstrating the usage of SynthLean (for internal reasoning)
 and of our model definitions (for external reasoning)
-can be found under `test/`:
-- `test/unitt` specifies a type theory with a unit type.
-- `test/hott0` defines HoTT0,
+can be found under `HoTTLeanTest/`:
+- `HoTTLeanTest/unitt` specifies a type theory with a unit type and interprets it into the
+  structured groupoid π-clan model (`GroupoidModel.liftSeq`).
+- `HoTTLeanTest/hott0` defines HoTT0,
   a version of HoTT where univalence only holds for h-sets.
 
 ### Can I contribute to HoTTLean?

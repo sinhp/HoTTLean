@@ -1,15 +1,19 @@
 In this chapter we describe the categorical semantics of
-our syntax via natural models.
-It follows previous work on natural models \cite{awodey2017naturalmodelshomotopytype},
-with the following additional features
+our syntax via structured universes in a $\pi$-clan $(\catC, R)$.
+This builds on natural models \cite{awodey2017naturalmodelshomotopytype},
+replacing the presheaf category $\pshC$ and representability of maps
+into $\tp$ with working directly inside a $\pi$-clan $(\catC, R)$
+(see \ref{defn:PiClan}) with a chosen terminal object $\terminal$,
+together with the following features:
 \begin{enumerate}
-  \item A more compact description of identity types %TODO reference (Garner?)
-    exploiting the technology of polynomial endofunctors.
-  \item A collection of N Russell-style nested universes.
-  \item universe-variable $\Pi$-types and $\Si$-types,
+  \item A compact description of identity types
+    exploiting the technology of polynomial endofunctors in a $\pi$-clan,
+    and upgrading weak pullbacks to coherent ones via \texttt{WeakPullback.IsCoherent}.
+  \item A collection of $N$ Russell-style nested universes.
+  \item Universe-polymorphic $\Pi$-types and $\Si$-types,
     i.e.\ with possibly different universe level inputs,
-    and landing in the largest universe
-    (imitating the type theory of \texttt{Lean4}).
+    and landing in a target universe (such as the maximum universe,
+    imitating the type theory of \texttt{Lean4}).
 \end{enumerate}
 
 \medskip
@@ -17,52 +21,61 @@ with the following additional features
 \section{Interpretation of syntax}
 
 A very brief overview of the interpretation of syntax follows.
-We work in a presheaf category $\pshC$.
+We work directly in a $\pi$-clan $(\catC, R)$ with a chosen terminal object $\terminal$
+(\texttt{ChosenTerminal}), without assuming that $\catC$ has all pullbacks
+or is locally cartesian closed.
 A context $\Ga$ is interpreted as an object $\IntpCtx{\Ga} \in \catC$.
-We often take the image of the context under the Yoneda embedding
-$\yo \IntpCtx{\Ga} \in \pshC$.
 If $i \le N$ is a universe level, then
 a typing judgment $\Ga \vdash_i a : A$ is interpreted as
-a commuting triangle of the following form
+a commuting triangle in $\catC$ of the following form
 \begin{center}
 \begin{tikzcd}
 	& {\Term_i} \\
-	{\yo \IntpCtx{\Ga}} & {\Type_i}
+	{\IntpCtx{\Ga}} & {\Type_i}
 	\arrow["{\tp_i}", from=1-2, to=2-2]
 	\arrow["{\IntpTerm{a}}", from=2-1, to=1-2]
 	\arrow["{\IntpType{A}}"', from=2-1, to=2-2]
 \end{tikzcd}
 \end{center}
 
-\section{Natural model}
+\section{Structured universes in a $\pi$-clan}
 
-Fix a small category $\catC$.
+Fix a $\pi$-clan $(\catC, R)$ with a chosen terminal object $\terminal$ (\ref{defn:PiClan}).
 
 \medskip
 
-\begin{defn}[Natural model]
+\begin{defn}[Structured universe]
   \label{defn:NaturalModel}
-  % \lean{CategoryTheory.NaturalModel.NaturalModelBase} \leanok
-  Following Awodey \cite{awodey2017naturalmodelshomotopytype},
-  we say that a map $\tp : \Term \to \Type$ in $\pshC$ is
-  \emph{fiberwise representable}
-  or a \emph{natural model} when
-  every fiber is representable.
-  In other words, given any $\Ga \in \catC$ and any map $A : \yo (\Ga) \to \Type$,
-  there is some representable $\Ga \cdot A \in \catC$ and maps $\disp{A} : \Ga \cdot A \to \Ga$
-  and $\var_{A} : \yo (\Ga \cdot A) \to \Term$ forming a pullback
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXHlvIChcXEdhIFxcY2RvdCBBKSJdLFswLDEsIlxceW8gKFxcR2EpIl0sWzEsMSwiXFxUeXBlIl0sWzEsMCwiXFxUZXJtIl0sWzAsMSwiXFx5byAoXFxkaXNwe0F9KSIsMl0sWzEsMiwiQSIsMl0sWzMsMiwiXFx0cCJdLFswLDMsIlxcdmFyX0EiXSxbMCwyLCIiLDEseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XV0=
+  \uses{defn:PiClan, defn:UvPoly}
+  \lean{Model.UnstructuredUniverse, Model.StructuredUniverse, Model.StructuredUniverse.uvPolyTp, Model.StructuredUniverse.Ptp, Model.StructuredUniverse.pullback, Model.StructuredUniverse.ofIsPullback}
+  \leanok
+  An \emph{unstructured universe} in $\catC$ (\texttt{Model.UnstructuredUniverse})
+  consists of a morphism $\tp : \Term \to \Type$ in $\catC$
+  equipped with a chosen pullback
+  $\Ga \cdot A \in \catC$, $\disp{A} : \Ga \cdot A \to \Ga$,
+  and $\var_A : \Ga \cdot A \to \Term$ for every $\Ga \in \catC$ and $A : \Ga \to \Type$:
 \begin{center}
 	\begin{tikzcd}
-	{\yo (\Ga \cdot A)} & \Term \\
-	{\yo (\Ga)} & \Type
+	{\Ga \cdot A} & \Term \\
+	{\Ga} & \Type
 	\arrow["{\var_A}", from=1-1, to=1-2]
-	\arrow["{\yo (\disp{A})}"', from=1-1, to=2-1]
+	\arrow["{\disp{A}}"', from=1-1, to=2-1]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
 	\arrow["\tp", from=1-2, to=2-2]
 	\arrow["A"', from=2-1, to=2-2]
 \end{tikzcd}
 \end{center}
+  A \emph{structured universe} in $(\catC, R)$ (\texttt{Model.StructuredUniverse})
+  is an unstructured universe whose display map $\tp : \Term \to \Type$
+  is a fibration in $R$ (\texttt{morphismProperty}).
+  By \ref{defn:PiClan}, each $\disp{A}$ is then automatically in $R$ (\texttt{disp\_mem}),
+  and by \ref{defn:UvPoly}, the univariate polynomial signature
+  $\mathsf{uvPolyTp} = \langle \tp, \mathsf{morphismProperty} \rangle$
+  induces a polynomial endofunctor $\Poly{\tp} = \mathsf{Ptp} : \catC \to \catC$
+  whose action on $\Ga \to \Poly{\tp} X$ is characterized by \ref{prop:UvPoly.equiv}
+  without requiring $\catC$ to have all pullbacks.
+  Moreover, pulling $\tp$ back along $A : \Ga \to \Type$ or along any pullback square
+  yields new structured universes (\texttt{pullback}, \texttt{ofIsPullback}).
 \end{defn}
 
 \medskip
@@ -70,20 +83,20 @@ Fix a small category $\catC$.
 \begin{defn}[Russell universes]
   \label{defn:NaturalModelRussell}
   \uses{defn:NaturalModel}
-  % \lean{CategoryTheory.NaturalModel.NaturalModelRussell}
-  A collection of $N+1$ natural models with
-  $N$ Russell style universes and
-  lifts consists of
+  \lean{Model.StructuredUniverse.Hom, Model.StructuredUniverse.Hom.toUnstructured, Model.StructuredUniverse.Hom.ofUnstructured, Model.StructuredUniverse.Hom.cartesianNatTrans, Model.StructuredUniverse.UHom, Model.StructuredUniverse.UHom.toUnstructured, Model.StructuredUniverse.UHom.ofUnstructured, Model.StructuredUniverse.UHomSeq, Model.StructuredUniverse.UHomSeq.toUnstructured, Model.StructuredUniverse.UHomSeq.code, Model.StructuredUniverse.UHomSeq.el}
+  \leanok
+  A collection of $N+1$ structured universes in $(\catC, R)$ with
+  $N$ Russell-style universes and lifts consists of:
   \begin{itemize}
-    \item For each $i \leq N$ a natural model $\tp_i : \Term_i \to \Type_i$
-    \item For each $i < N$ a lift $\Lift{i}{i+1} : \Type_i \to \Type_{i+1}$
-    \item For each $i < N$ a point $\U_i : 1 \to \Type_{i+1}$ such that
+    \item For each $i \leq N$, a structured universe $\tp_i : \Term_i \to \Type_i$ in $(\catC, R)$.
+    \item For each $i < N$, a universe embedding square
+      $(\Type_i \to \Type_{i+1},\, \Term_i \to \Term_{i+1})$ which is a pullback in $\catC$.
+    \item For each $i < N$, a code $\U_i : \terminal \to \Type_{i+1}$ together with a pullback square
     \begin{center}
-    % https://q.uiver.app/#q=WzAsNSxbMywyLCJcXFR5cGVfe2krMX0iXSxbMSwyLCIxIl0sWzEsMCwiMSBcXGNkb3QgXFxVX2kiXSxbMywwLCJcXFRlcm1fe2krMX0iXSxbMCwwLCJcXFR5cGVfe2l9Il0sWzIsMV0sWzEsMCwiXFxVX2kiLDJdLFszLDAsIlxcdHBfe2krMX0iXSxbMiwzXSxbMiwwLCIiLDEseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XSxbNCwyLCJcXGlzbyIsMSx7InN0eWxlIjp7ImJvZHkiOnsibmFtZSI6Im5vbmUifSwiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dXQ==
     \begin{tikzcd}
-      {\Type_{i}} & {1 \cdot \U_i} && {\Term_{i+1}} \\
+      {\Type_{i}} & {\terminal \cdot \U_i} && {\Term_{i+1}} \\
       \\
-      & 1 && {\Type_{i+1}}
+      & \terminal && {\Type_{i+1}}
       \arrow["\iso"{description}, draw=none, from=1-1, to=1-2]
       \arrow[from=1-2, to=1-4]
       \arrow[from=1-2, to=3-2]
@@ -92,206 +105,231 @@ Fix a small category $\catC$.
       \arrow["{\U_i}"', from=3-2, to=3-4]
     \end{tikzcd}
     \end{center}
-    \end{itemize}
+    in $\catC$ identifying types at level $i$ with terms of $\U_i$ at level $i+1$.
+  \end{itemize}
 \end{defn}
 
 \section{Product types}
 
 \begin{defn}\label{defn:NaturalModelPi}
-% \lean{CategoryTheory.NaturalModel.NaturalModelRussellPi}
-\uses{defn:NaturalModelRussell, defn:UvPoly}
-We will use $\Poly{\tp_i}$ to denote the polynomial endofunctor
-\ref{defn:UvPoly} associated with a natural model $\tp_i$.
-Then additional structure of $\Pi$ types on our $N$ universes consists of,
-for each $i, j \le N$, a pullback square
+\uses{defn:NaturalModel, defn:NaturalModelRussell, defn:UvPoly, prop:UvPoly.equiv}
+\lean{Model.StructuredUniverse.PolymorphicPi, Model.StructuredUniverse.Pi, Model.StructuredUniverse.PolymorphicPi.toUnstructured, Model.StructuredUniverse.PolymorphicPi.ofUnstructured, Model.StructuredUniverse.PolymorphicPi.ofMonomorphic, Model.StructuredUniverse.UHomSeq.PiSeq, Model.StructuredUniverse.UHomSeq.PiSeq.ofMonomorphic, Model.StructuredUniverse.UHomSeq.PiSeq.toUnstructured}
+\leanok
+We write $\Poly{\tp_0}$ for the polynomial endofunctor
+(\ref{defn:UvPoly}) associated with a structured universe $\tp_0 : \Term_0 \to \Type_0$.
+The structured data of polymorphic $\Pi$-types (\texttt{PolymorphicPi})
+for structured universes $U_0, U_1, U_2$ in $(\catC, R)$ consists of a pullback square
 \begin{center}
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFBvbHl7XFx0cF9pfXtcXFRlcm1fan0iXSxbMCwxLCJcXFBvbHl7XFx0cF9pfXtcXFR5cGVfan0iXSxbMSwwLCJcXFRlcm1fe1xcbWF4KGksail9Il0sWzEsMSwiXFxUeXBlX3tcXG1heChpLGopfSJdLFswLDEsIlxcUG9seXtcXHRwX2l9e1xcdHBfan0iLDJdLFswLDIsIlxcbGEiXSxbMiwzLCJcXHRwX3tcXG1heChpLGopfSJdLFsxLDMsIlxcUGkiLDJdLFswLDMsIiIsMSx7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dXQ==
 \begin{tikzcd}
-	{\Poly{\tp_i}{\Term_j}} & {\Term_{\max(i,j)}} \\
-	{\Poly{\tp_i}{\Type_j}} & {\Type_{\max(i,j)}}
+	{\Poly{\tp_0}{\Term_1}} & {\Term_2} \\
+	{\Poly{\tp_0}{\Type_1}} & {\Type_2}
 	\arrow["\la", from=1-1, to=1-2]
-	\arrow["{\Poly{\tp_i}{\tp_j}}"', from=1-1, to=2-1]
+	\arrow["{\Poly{\tp_0}{\tp_1}}"', from=1-1, to=2-1]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
-	\arrow["{\tp_{\max(i,j)}}", from=1-2, to=2-2]
+	\arrow["{\tp_2}", from=1-2, to=2-2]
 	\arrow["\Pi"', from=2-1, to=2-2]
 \end{tikzcd}
 \begin{equation}
   \label{eq:PiPullback}
 \end{equation}
 \end{center}
+in $\catC$, specializing to monomorphic $\Pi$-types (\texttt{StructuredUniverse.Pi})
+when $U_0 = U_1 = U_2$ (and to universe-indexed $\Pi$-types at level $\max(i,j)$
+over a sequence of universes).
+Via \ref{prop:UvPoly.equiv} and Yoneda in $\catC$, this structured pullback formulation
+is equivalent (\texttt{toUnstructured} and \texttt{ofUnstructured})
+to the syntactic formulation \texttt{UnstructuredUniverse.PolymorphicPi}
+given by natural formation, abstraction, application, $\beta$, and $\eta$ operations.
 \end{defn}
-
-% TODO: details, interpretation of syntax
 
 \section{Sum types}
 
 \begin{defn}\label{defn:NaturalModelSigma}
-% \lean{CategoryTheory.NaturalModel.NaturalModelSigma} \leanok
-\uses{defn:NaturalModel, defn:NaturalModelRussell}
-
-We will use the polynomial composition of two maps
-\ref{defn:PolynomialComposition},
-$\tp_i \PolyComp \tp_j : Q \to \Poly{\tp_i}(\Type_j)$.
-Then additional structure of $\Si$ types on our $N$ universes consists of,
-for each $i, j \le N$, a pullback square
+\uses{defn:NaturalModel, defn:NaturalModelRussell, defn:PolynomialComposition, prop:UvPoly.equiv}
+\lean{Model.StructuredUniverse.compDom, Model.StructuredUniverse.compP, Model.StructuredUniverse.PolymorphicSigma, Model.StructuredUniverse.Sigma, Model.StructuredUniverse.PolymorphicSigma.toUnstructured, Model.StructuredUniverse.PolymorphicSigma.ofUnstructured, Model.StructuredUniverse.PolymorphicSigma.ofMonomorphic, Model.StructuredUniverse.UHomSeq.SigSeq, Model.StructuredUniverse.UHomSeq.SigSeq.ofMonomorphic, Model.StructuredUniverse.UHomSeq.SigSeq.toUnstructured}
+\leanok
+Using the polynomial composition (\ref{defn:PolynomialComposition})
+of two structured universes $U_0, U_1$ in $(\catC, R)$,
+we obtain the composite domain $\mathsf{compDom}\,U_0\,U_1$ and projection
+$\tp_0 \PolyComp \tp_1 = \mathsf{compP}\,U_0\,U_1 : \mathsf{compDom}\,U_0\,U_1 \to \Poly{\tp_0}(\Type_1)$.
+The structured data of polymorphic $\Si$-types (\texttt{PolymorphicSigma})
+for structured universes $U_0, U_1, U_2$ in $(\catC, R)$ consists of a pullback square
 \begin{center}
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJRIl0sWzAsMSwiXFxQb2x5e1xcdHBfaX17XFxUeXBlX2p9Il0sWzEsMCwiXFxUZXJtX3tcXG1heChpLGopfSJdLFsxLDEsIlxcVHlwZV97XFxtYXgoaSxqKX0iXSxbMCwxLCJcXHRwX2kgXFxQb2x5Q29tcCBcXHRwX2oiLDJdLFswLDIsIlxccGFpciJdLFsyLDMsIlxcdHBfe1xcbWF4KGksail9Il0sWzEsMywiXFxTaSIsMl0sWzAsMywiIiwxLHsic3R5bGUiOnsibmFtZSI6ImNvcm5lciJ9fV1d
 \begin{tikzcd}
-	Q & {\Term_{\max(i,j)}} \\
-	{\Poly{\tp_i}{\Type_j}} & {\Type_{\max(i,j)}}
+	{\mathsf{compDom}\,U_0\,U_1} & {\Term_2} \\
+	{\Poly{\tp_0}{\Type_1}} & {\Type_2}
 	\arrow["\pair", from=1-1, to=1-2]
-	\arrow["{\tp_i \PolyComp \tp_j}"', from=1-1, to=2-1]
+	\arrow["{\tp_0 \PolyComp \tp_1}"', from=1-1, to=2-1]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
-	\arrow["{\tp_{\max(i,j)}}", from=1-2, to=2-2]
+	\arrow["{\tp_2}", from=1-2, to=2-2]
 	\arrow["\Si"', from=2-1, to=2-2]
 \end{tikzcd}
 \begin{equation}
     \label{eq:SiPullback}
 \end{equation}
 \end{center}
+in $\catC$, specializing to monomorphic $\Si$-types (\texttt{StructuredUniverse.Sigma})
+when $U_0 = U_1 = U_2$.
+Via \ref{prop:UvPoly.equiv} and the universal property of $\mathsf{compDom}$ (\texttt{compDomEquiv}),
+this structured pullback formulation is equivalent
+(\texttt{toUnstructured} and \texttt{ofUnstructured})
+to \texttt{UnstructuredUniverse.PolymorphicSigma}
+with pairing, projections $\fst$ and $\snd$, $\beta$, and $\eta$ laws.
 \end{defn}
-
-% % TODO: details, interpretation of syntax
 
 \section{Identity types}
 
 \begin{defn}\label{defn:NaturalModelId}
-% \lean{CategoryTheory.NaturalModel.NaturalModelId} \leanok
-\uses{defn:NaturalModel, defn:UvPolySlice}
-Suppose $\tp : \Term \to \Type$ is a natural model and
-we have a commutative square (this need not be a pullback)
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFRlcm0iXSxbMCwxLCJcXHRwIFxcdGltZXNfXFxUeXBlIFxcdHAiXSxbMSwxLCJcXFR5cGUiXSxbMSwwLCJcXFRlcm0iXSxbMCwxLCJcXGRlIiwyXSxbMSwyLCJcXElkIiwyXSxbMywyLCJcXHRwIl0sWzAsMywiXFxyZWZsIl1d
+\uses{defn:NaturalModel, defn:UvPolyId, defn:UvPolySlice, prop:UvPoly.equiv}
+\lean{CategoryTheory.WeakPullback, CategoryTheory.WeakPullback.IsCoherent, CategoryTheory.WeakPullback.coherent, Model.StructuredUniverse.diag, Model.StructuredUniverse.IdIntro, Model.StructuredUniverse.IdIntro.comparison, Model.StructuredUniverse.IdIntro.iUvPoly, Model.StructuredUniverse.IdIntro.verticalNatTrans, Model.StructuredUniverse.Id, Model.StructuredUniverse.Id.IsCoherent, Model.StructuredUniverse.coherentId, Model.StructuredUniverse.IdIntro.toUnstructured, Model.StructuredUniverse.IdIntro.ofUnstructured, Model.StructuredUniverse.Id.toUnstructured, Model.StructuredUniverse.Id.ofUnstructured, Model.StructuredUniverse.UHomSeq.IdSeq, Model.StructuredUniverse.UHomSeq.IdSeq.toUnstructured}
+\leanok
+Let $U_0, U_1, U_2$ be structured universes in $(\catC, R)$.
+Since $\tp_0 \in R$, the kernel pair $\tp_0 \times_{\Type_0} \tp_0 = U_0.\mathsf{ext}\,\tp_0$
+exists in $\catC$, with diagonal morphism $\de = \mathsf{diag} : \Term_0 \to \tp_0 \times_{\Type_0} \tp_0$.
+Identity introduction data (\texttt{IdIntro}) from $U_0$ to $U_1$ consists of
+a commutative square (which need not be a pullback)
 \begin{center}
 \begin{tikzcd}
-	\Term & \Term \\
-	{\tp \times_\Type \tp} & \Type
+	{\Term_0} & {\Term_1} \\
+	{\tp_0 \times_{\Type_0} \tp_0} & {\Type_1}
 	\arrow["\refl", from=1-1, to=1-2]
 	\arrow["\de"', from=1-1, to=2-1]
-	\arrow["\tp", from=1-2, to=2-2]
+	\arrow["{\tp_1}", from=1-2, to=2-2]
 	\arrow["\Id"', from=2-1, to=2-2]
 \end{tikzcd}
 \begin{equation}
   \label{eq:Id}
 \end{equation}
 \end{center}
-
 where $\de$ is the diagonal:
-% https://q.uiver.app/#q=WzAsNSxbMCwwLCJcXFRlcm0iXSxbMSwxLCJcXHRwIFxcdGltZXNfXFxUeXBlIFxcdHAiXSxbMiwxLCJcXFRlcm0iXSxbMiwyLCJcXFR5cGUiXSxbMSwyLCJcXFRlcm0iXSxbMCwxLCJcXGRlIiwyXSxbMCwyXSxbMSwyXSxbMiwzLCJcXHRwIl0sWzQsMywiXFx0cCIsMl0sWzEsNF0sWzEsMywiIiwyLHsic3R5bGUiOnsibmFtZSI6ImNvcm5lciJ9fV0sWzAsNCwiIiwwLHsibGV2ZWwiOjIsInN0eWxlIjp7ImhlYWQiOnsibmFtZSI6Im5vbmUifX19XV0=
 \begin{center}
 \begin{tikzcd}
-	\Term \\
-	& {\tp \times_\Type \tp} & \Term \\
-	& \Term & \Type
+	{\Term_0} \\
+	& {\tp_0 \times_{\Type_0} \tp_0} & {\Term_0} \\
+	& {\Term_0} & {\Type_0}
 	\arrow["\de"', from=1-1, to=2-2]
 	\arrow[Rightarrow, no head, bend left, from=1-1, to=2-3]
 	\arrow[Rightarrow, no head, bend right, from=1-1, to=3-2]
 	\arrow[from=2-2, to=2-3]
 	\arrow[from=2-2, to=3-2]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=2-2, to=3-3]
-	\arrow["\tp", from=2-3, to=3-3]
-	\arrow["\tp"', from=3-2, to=3-3]
+	\arrow["{\tp_0}", from=2-3, to=3-3]
+	\arrow["{\tp_0}"', from=3-2, to=3-3]
 \end{tikzcd}
 \end{center}
 
-Then let $I$ be the pullback.
-We get a comparison map $\rho$
-% https://q.uiver.app/#q=WzAsNSxbMCwwLCJcXFRlcm0iXSxbMSwyLCJcXHRwIFxcdGltZXNfXFxUeXBlIFxcdHAiXSxbMiwyLCJcXFR5cGUiXSxbMiwxLCJcXFRlcm0iXSxbMSwxLCJJIl0sWzAsMSwiXFxkZSIsMix7ImN1cnZlIjoyfV0sWzEsMiwiXFxJZCIsMl0sWzMsMiwiXFx0cCJdLFswLDMsIlxccmVmbCIsMCx7ImN1cnZlIjotM31dLFs0LDFdLFs0LDNdLFs0LDIsIiIsMix7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dLFswLDQsIlxccmhvIiwxLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoiZGFzaGVkIn19fV1d
+Since $\tp_1 \in R$, the pullback $I = U_1.\mathsf{ext}\,\Id$ of $\Id$ along $\tp_1$ exists in $\catC$,
+giving a comparison map $\rho = \mathsf{comparison} : \Term_0 \to I$:
 \begin{center}
 \begin{tikzcd}
-	\Term \\
-	& I & \Term \\
-	& {\tp \times_\Type \tp} & \Type
+	{\Term_0} \\
+	& I & {\Term_1} \\
+	& {\tp_0 \times_{\Type_0} \tp_0} & {\Type_1}
 	\arrow["\rho"{description}, dashed, from=1-1, to=2-2]
 	\arrow["\refl", bend left, from=1-1, to=2-3]
 	\arrow["\de", bend right, from=1-1, to=3-2]
 	\arrow[from=2-2, to=2-3]
 	\arrow[from=2-2, to=3-2]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=2-2, to=3-3]
-	\arrow["\tp", from=2-3, to=3-3]
+	\arrow["{\tp_1}", from=2-3, to=3-3]
 	\arrow["\Id"', from=3-2, to=3-3]
 \end{tikzcd}
 \end{center}
 
-Then view $\rho : \tp \to q$ as a map in the slice over $\Type$.
-% https://q.uiver.app/#q=WzAsNSxbMCwwLCJcXFRlcm0iXSxbMSwyLCJcXHRwIFxcdGltZXNfXFxUeXBlIFxcdHAiXSxbMSwxLCJJIl0sWzEsMywiXFxUZXJtIl0sWzEsNCwiXFxUeXBlIl0sWzAsMSwiXFxkZSIsMSx7ImN1cnZlIjoxfV0sWzIsMV0sWzAsMiwiXFxyaG8iLDEseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJkYXNoZWQifX19XSxbMSwzLCJcXGZzdCIsMl0sWzMsNF0sWzAsNCwiXFx0cCIsMix7ImN1cnZlIjozfV0sWzAsMywiIiwyLHsiY3VydmUiOjIsImxldmVsIjoyLCJzdHlsZSI6eyJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzIsNCwicSIsMCx7ImN1cnZlIjotNX1dXQ==
+Because both $\disp{\tp_0}$ and $\disp{\Id}$ lie in $R$ and $R$ is closed under composition,
+the composite $q = \disp{\tp_0} \circ \disp{\Id} : I \to \Term_0$ lies in $R$
+and defines the polynomial signature \texttt{iUvPoly}.
+Viewing $\rho : \id_{\Term_0} \to q$ as a morphism in the slice $\catC / \Term_0$:
 \begin{center}
 \begin{tikzcd}
-	\Term \\
+	{\Term_0} \\
 	& I \\
-	& {\tp \times_\Type \tp} \\
-	& \Term \\
-	& \Type
+	& {\tp_0 \times_{\Type_0} \tp_0} \\
+	& {\Term_0} \\
+	& {\Type_0}
 	\arrow["\rho"{description}, dashed, from=1-1, to=2-2]
 	\arrow["\de"{description}, bend right = 10, from=1-1, to=3-2]
 	\arrow[bend right = 25, Rightarrow, no head, from=1-1, to=4-2]
-	\arrow["\tp"', bend right = 40, from=1-1, to=5-2]
-	\arrow[from=2-2, to=3-2]
-	\arrow["q", bend left = 50, from=2-2, to=5-2]
-	\arrow["\fst"', from=3-2, to=4-2]
-	\arrow[from=4-2, to=5-2]
+	\arrow["{\tp_0}"', bend right = 40, from=1-1, to=5-2]
+	\arrow["{\disp{\Id}}"', from=2-2, to=3-2]
+	\arrow["q", bend left = 45, from=2-2, to=4-2]
+	\arrow["{\disp{\tp_0}}"', from=3-2, to=4-2]
+	\arrow["{\tp_0}"', from=4-2, to=5-2]
 \end{tikzcd}
 \end{center}
-
-Now (by \ref{defn:UvPolySlice})
-applying $\Poly{-} : (\pshC / \Type) ^{\op} \to [\pshC, \pshC]$ to $\rho : \tp \to q$
-gives us a naturality square (this also need not be a pullback).
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFBvbHl7cX0ge1xcVGVybX0iXSxbMCwxLCJcXFBvbHl7cX0ge1xcVHlwZX0iXSxbMSwxLCJcXFBvbHl7XFx0cH0ge1xcVGVybX0iXSxbMSwwLCJcXFBvbHl7XFx0cH0ge1xcVGVybX0iXSxbMCwxLCJcXFBvbHl7cX0ge1xcdHB9IiwyXSxbMSwyLCJcXFN0YXJ7XFxyaG99X3tcXFR5cGV9IiwyXSxbMywyLCJcXFBvbHl7XFx0cH0ge1xcdHB9Il0sWzAsMywiXFxTdGFye1xccmhvfV97XFxUZXJtfSJdXQ==
+applying the contravariant slice action \texttt{UvPoly.verticalNatTrans} (\ref{defn:UvPolySlice})
+to $\rho$ yields a natural transformation
+$\Star{\rho} = \mathsf{verticalNatTrans} : \Poly{q} \Rightarrow \Poly{\id_{\Term_0}}$
+and a naturality square (which need not be a pullback):
 \begin{center}
 \begin{tikzcd}
-	{\Poly{q} {\Term}} & {\Poly{\tp} {\Term}} \\
-	{\Poly{q} {\Type}} & {\Poly{\tp} {\Type}}
-	\arrow["{\Star{\rho}_{\Term}}", from=1-1, to=1-2]
-	\arrow["{\Poly{q} {\tp}}"', from=1-1, to=2-1]
-	\arrow["{\Poly{\tp} {\tp}}", from=1-2, to=2-2]
-	\arrow["{\Star{\rho}_{\Type}}"', from=2-1, to=2-2]
+	{\Poly{q} {\Term_2}} & {\Poly{\id_{\Term_0}} {\Term_2}} \\
+	{\Poly{q} {\Type_2}} & {\Poly{\id_{\Term_0}} {\Type_2}}
+	\arrow["{\Star{\rho}_{\Term_2}}", from=1-1, to=1-2]
+	\arrow["{\Poly{q} {\tp_2}}"', from=1-1, to=2-1]
+	\arrow["{\Poly{\id_{\Term_0}} {\tp_2}}", from=1-2, to=2-2]
+	\arrow["{\Star{\rho}_{\Type_2}}"', from=2-1, to=2-2]
 \end{tikzcd}
 \begin{equation}
     \label{eq:JDefinition1}
 \end{equation}
 \end{center}
-Taking the pullback $T$ and the comparison map $\ep$ we have
-% https://q.uiver.app/#q=WzAsNSxbMCwwLCJcXFBvbHl7cX0ge1xcVGVybX0iXSxbMSwyLCJcXFBvbHl7cX0ge1xcVHlwZX0iXSxbMiwyLCJcXFBvbHl7XFx0cH0ge1xcVHlwZX0iXSxbMiwxLCJcXFBvbHl7XFx0cH0ge1xcVGVybX0iXSxbMSwxLCJUIl0sWzAsMSwiXFxQb2x5e3F9IHtcXHRwfSIsMix7ImN1cnZlIjoyfV0sWzEsMiwiXFxTdGFye1xccmhvfV97XFxUeXBlfSIsMl0sWzMsMiwiXFxQb2x5e1xcdHB9IHtcXHRwfSJdLFswLDMsIlxcU3RhcntcXHJob31fe1xcVGVybX0iLDAseyJjdXJ2ZSI6LTN9XSxbNCwxXSxbNCwzXSxbNCwyLCIiLDIseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XSxbMCw0LCJcXGVwIiwxLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoiZGFzaGVkIn19fV1d
+By \ref{defn:UvPolyId} (\texttt{UvPoly.id\_map\_mem}), since $\tp_2 \in R$,
+the morphism $\Poly{\id_{\Term_0}}{\tp_2}$ also lies in $R$,
+so its pullback $T$ along $\Star{\rho}_{\Type_2}$ exists in $(\catC, R)$
+without assuming $\catC$ has all pullbacks, giving the comparison map $\ep$:
 \begin{center}
 \begin{tikzcd}
-	{\Poly{q} {\Term}} \\
-	& T & {\Poly{\tp} {\Term}} \\
-	& {\Poly{q} {\Type}} & {\Poly{\tp} {\Type}}
+	{\Poly{q} {\Term_2}} \\
+	& T & {\Poly{\id_{\Term_0}} {\Term_2}} \\
+	& {\Poly{q} {\Type_2}} & {\Poly{\id_{\Term_0}} {\Type_2}}
 	\arrow["\ep"{description}, dashed, from=1-1, to=2-2]
-	\arrow["{\Star{\rho}_{\Term}}", bend left, from=1-1, to=2-3]
-	\arrow["{\Poly{q} {\tp}}"', bend right, from=1-1, to=3-2]
+	\arrow["{\Star{\rho}_{\Term_2}}", bend left, from=1-1, to=2-3]
+	\arrow["{\Poly{q} {\tp_2}}"', bend right, from=1-1, to=3-2]
 	\arrow[from=2-2, to=2-3]
 	\arrow[from=2-2, to=3-2]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=2-2, to=3-3]
-	\arrow["{\Poly{\tp} {\tp}}", from=2-3, to=3-3]
-	\arrow["{\Star{\rho}_{\Type}}"', from=3-2, to=3-3]
+	\arrow["{\Poly{\id_{\Term_0}} {\tp_2}}", from=2-3, to=3-3]
+	\arrow["{\Star{\rho}_{\Type_2}}"', from=3-2, to=3-3]
 \end{tikzcd}
 \begin{equation}
   	\label{eq:JDefinition2}
 \end{equation}
 \end{center}
-Then a natural model $\tp$ with identity types consists of a commutative square
-\ref{eq:Id}, with a section $\J : T \to \Poly{q}{\Term}$ of $\ep$.
+Structured identity elimination (\texttt{Id ii U2}) in the Garner--Awodey formulation
+consists of equipping \ref{eq:JDefinition1} with a weak pullback structure
+(\texttt{CategoryTheory.WeakPullback}).
+Using the pullback $T$ above, \texttt{WeakPullback.coherent} / \texttt{coherentId}
+replaces any weak pullback with one whose chosen lifts are coherent under precomposition
+(\texttt{WeakPullback.IsCoherent} / \texttt{Id.IsCoherent}),
+which equivalently gives a section $\J : T \to \Poly{q}{\Term_2}$ of $\ep$
+whose lifts commute with substitution.
+Via \ref{prop:UvPoly.equiv}, \texttt{IdIntro} and coherent \texttt{Id} are equivalent
+(\texttt{IdIntro.toUnstructured} / \texttt{ofUnstructured} and
+\texttt{Id.toUnstructured} / \texttt{ofUnstructured})
+to the syntactic formulation \texttt{UnstructuredUniverse.PolymorphicIdIntro}
+and \texttt{PolymorphicIdElim}.
 \end{defn}
 
 \section{Binary products and Exponentials}
 
-It is convenient to specialize $\Si$ and $\Pi$ types to their non-dependent
+Assuming $\catC$ admits binary products,
+it is convenient to specialize $\Si$ and $\Pi$ types to their non-dependent
 counterparts $\times$ and $\Exp$.
 
 \begin{defn}[Products and exponentials]
   \label{defn:ProductsExponentials}
   \uses{defn:NaturalModelPi, defn:NaturalModelSigma, prop:UvPoly.equiv}
-In the natural model we can
+In a structured universe (with binary products in $\catC$), we can
 construct these by considering first the map
 
 \[ (\fst, \snd) : \Type_i \times \Type_j \to \Poly{\tp_i}{\Type_j}\]
 
 defined using the characterising property of polynomials
-\ref{prop:UvPoly.equiv},
+(\ref{prop:UvPoly.equiv}),
 which we can visualize in
 
 \begin{center}
-% https://q.uiver.app/#q=WzAsNSxbMiwwLCJcXFRlcm1faSJdLFsyLDEsIlxcVHlwZV9pIl0sWzEsMSwiXFxUeXBlX2kgXFx0aW1lcyBcXFR5cGVfaiJdLFsxLDAsIlxcVGVybV9pIFxcdGltZXMgXFxUeXBlX2oiXSxbMCwwLCJcXFR5cGVfaiJdLFswLDEsIlxcdHBfaSJdLFsyLDEsIlxcZnN0IiwyXSxbMywyLCJcXGZzdF4qIFxcdHBfaSIsMl0sWzMsMF0sWzMsMSwiIiwxLHsic3R5bGUiOnsibmFtZSI6ImNvcm5lciJ9fV0sWzMsNCwiXFxzbmQiLDJdXQ==
 \begin{tikzcd}
 	{\Type_j} & {\Term_i \times \Type_j} & {\Term_i} \\
 	& {\Type_i \times \Type_j} & {\Type_i}
@@ -309,13 +347,12 @@ and \ref{eq:SiPullback} for interpreting $\Pi$ and $\Si$
 rules along this map give us pullback diagrams for interpreting
 function types and product types.
 (We simplify the situation to where $i = j$.)
-% https://q.uiver.app/#q=WzAsNixbMSwwLCJcXFBvbHl7XFx0cH17XFxUZXJtfSJdLFsxLDEsIlxcUG9seXtcXHRwfXtcXFR5cGV9Il0sWzIsMCwiXFxUZXJtIl0sWzIsMSwiXFxUeXBlIl0sWzAsMSwiXFxUeXBlIFxcdGltZXMgXFxUeXBlIl0sWzAsMCwiRiJdLFswLDEsIlxcUG9seXtcXHRwfXtcXHRwfSIsMl0sWzAsMiwiXFxsYSJdLFsyLDMsIlxcdHAiXSxbMSwzLCJcXFBpIiwyXSxbMCwzLCIiLDEseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XSxbNCwxLCIoXFxmc3QsXFxzbmQpIiwyXSxbNSw0LCIoXFxkb20sXFxjb2QpIiwyXSxbNSwwLCIoXFxkb20sXFxmdW4pIiwyXSxbNCwzLCJcXEV4cCIsMix7ImN1cnZlIjo1fV0sWzUsMiwiXFxsYSIsMCx7ImN1cnZlIjotNH1dLFs1LDEsIiIsMix7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dXQ==
 \begin{center}\begin{tikzcd}[column sep = large]
 	F & {\Poly{\tp}{\Term}} & \Term \\
 	{\Type \times \Type} & {\Poly{\tp}{\Type}} & \Type
 	\arrow["{(\dom,\fun)}", from=1-1, to=1-2]
 	\arrow["\la", bend left, from=1-1, to=1-3]
-	\arrow["{(\dom,:d)}"', from=1-1, to=2-1]
+	\arrow["{(\dom,\cod)}"', from=1-1, to=2-1]
 	\arrow["\la", from=1-2, to=1-3]
 	\arrow["{\Poly{\tp}{\tp}}"', from=1-2, to=2-2]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
@@ -326,11 +363,10 @@ function types and product types.
 	\arrow["\Pi"', from=2-2, to=2-3]
 \end{tikzcd}\end{center}
 
-% https://q.uiver.app/#q=WzAsNixbMSwwLCJRIl0sWzEsMSwiXFxQb2x5e1xcdHB9e1xcVHlwZX0iXSxbMiwwLCJcXFRlcm0iXSxbMiwxLCJcXFR5cGUiXSxbMCwxLCJcXFR5cGUgXFx0aW1lcyBcXFR5cGUiXSxbMCwwLCJcXFRtIFxcdGltZXMgXFxUbSJdLFswLDEsIlxcdHAgXFx0cmlhbmdsZWxlZnQgXFx0cCIsMl0sWzAsMiwiXFxwYWlyIl0sWzIsMywiXFx0cCJdLFsxLDMsIlxcU2kiLDJdLFswLDMsIiIsMSx7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dLFs0LDEsIihcXGZzdCxcXHNuZCkiLDJdLFs1LDQsIlxcdHAgXFx0aW1lcyBcXHRwIiwyXSxbNSwwLCIoXFxzbmQsIFxcZnN0LCBcXHRwIFxcY2lyYyBcXHNuZCkiXSxbNCwzLCJcXHRpbWVzIiwyLHsiY3VydmUiOjV9XSxbNSwyLCJcXHBhaXIiLDAseyJjdXJ2ZSI6LTR9XSxbNSwxLCIiLDAseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XV0=
 \begin{center}\begin{tikzcd}[column sep = large]
-	{\Term \times \Term} & Q & \Term \\
+	{\Term \times \Term} & {\mathsf{compDom}\,U\,U} & \Term \\
 	{\Type \times \Type} & {\Poly{\tp}{\Type}} & \Type
-	\arrow["{(\snd, \fst, \tp \circ \snd)}", from=1-1, to=1-2]
+	\arrow["{(\fst, \tp \circ \snd, \snd)}", from=1-1, to=1-2]
 	\arrow["\pair", bend left, from=1-1, to=1-3]
 	\arrow["{\tp \times \tp}"', from=1-1, to=2-1]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
@@ -349,7 +385,6 @@ By the universal property of pullbacks and
 \ref{prop:UvPoly.equiv}
 we can write a map $\Ga \to F$ as a triple $(A,B,f)$
 such that $A, B: \Ga \to \Type$ and
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXEdhIFxcY2RvdCBBIl0sWzEsMCwiXFxUZXJtIl0sWzEsMSwiXFxUeXBlIl0sWzAsMSwiXFxHYSJdLFswLDEsImYiXSxbMSwyLCJcXHRwIl0sWzMsMiwiQiIsMl0sWzAsMywiXFxkaXNwe0F9IiwyXV0=
 \begin{center}\begin{tikzcd}
 	{\Ga \cdot A} & \Term \\
 	\Ga & \Type
@@ -365,7 +400,6 @@ $\la \circ f : \Ga \to \Term$,
 as $(A,B,f) : \Ga \to F$, or as a map between the displays
 $\disp{A} \to \disp{B}$
 
-% https://q.uiver.app/#q=WzAsNSxbMSwyLCJcXEdhIl0sWzAsMCwiXFxHYSBcXGNkb3QgQSJdLFsxLDEsIlxcR2EgXFxjZG90IEIiXSxbMiwxLCJcXFRlcm0iXSxbMiwyLCJcXFR5cGUiXSxbMSwwLCJcXGRpc3B7QX0iLDJdLFsyLDAsIlxcZGlzcHtCfSIsMV0sWzEsMiwiKFxcZGlzcHtBfSxmKSIsMSx7InN0eWxlIjp7ImJvZHkiOnsibmFtZSI6ImRhc2hlZCJ9fX1dLFsyLDNdLFszLDRdLFswLDQsIkIiLDJdLFsyLDQsIiIsMix7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dLFsxLDMsImYiXV0=
 \begin{center}\begin{tikzcd}
 	{\Ga \cdot A} \\
 	& {\Ga \cdot B} & \Term \\
@@ -395,7 +429,6 @@ what the diagram claims it to be.
 The identity function $\id_{A} : \Ga \to \Term$ of type $\Exp \circ (A,A) : \Ga \to \Type$
 can be defined by the following
 
-% https://q.uiver.app/#q=WzAsOSxbMCwyLCJcXEdhIl0sWzAsMSwiXFxHYSBcXGNkb3QgQSJdLFsxLDEsIlxcVGVybSJdLFsxLDIsIlxcVHlwZSJdLFszLDAsIlxcR2EiXSxbNCwxLCJGIl0sWzUsMSwiXFxUZXJtIl0sWzUsMiwiXFxUeXBlIl0sWzQsMiwiXFxUeXBlIFxcdGltZXMgXFxUeXBlIl0sWzEsMCwiXFxkaXNwe0F9IiwxXSxbMSwyLCJcXHZhcl97QX0iLDJdLFsyLDMsIlxcdHAiXSxbMCwzLCJBIiwyXSxbMSwzLCIiLDIseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XSxbNCw1LCIoQSxBLFxcdmFyX3tBfSkiLDFdLFs1LDYsIlxcbGEiXSxbNiw3LCJcXHRwIl0sWzgsNywiXFxFeHAiLDJdLFs1LDgsIihcXGRvbSwgXFxjb2QpIiwxXSxbNCw4LCIoQSxBKSIsMl0sWzQsNiwiXFxpZF9BIiwwLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoiZGFzaGVkIn19fV1d
 \begin{center}\begin{tikzcd}
 	&&& \Ga \\
 	{\Ga \cdot A} & \Term &&& F & \Term \\
@@ -408,7 +441,7 @@ can be defined by the following
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=2-1, to=3-2]
 	\arrow["\tp", from=2-2, to=3-2]
 	\arrow["\la", from=2-5, to=2-6]
-	\arrow["{(\dom, :d)}"{description}, from=2-5, to=3-5]
+	\arrow["{(\dom, \cod)}"{description}, from=2-5, to=3-5]
 	\arrow["\tp", from=2-6, to=3-6]
 	\arrow["A"', from=3-1, to=3-2]
 	\arrow["\Exp"', from=3-5, to=3-6]
@@ -416,7 +449,6 @@ can be defined by the following
 
 Viewed as a map between the display maps, this is simply the identity
 $\Ga \cdot A \to \Ga \cdot A$.
-% https://q.uiver.app/#q=WzAsNSxbMSwyLCJcXEdhIl0sWzEsMSwiXFxHYSBcXGNkb3QgQSJdLFsyLDEsIlxcVGVybSJdLFsyLDIsIlxcVHlwZSJdLFswLDAsIlxcR2EgXFxjZG90IEEiXSxbMSwwLCJcXGRpc3B7QX0iLDFdLFsxLDIsIlxcdmFyX3tBfSIsMl0sWzIsMywiXFx0cCJdLFswLDMsIkEiLDJdLFsxLDMsIiIsMix7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dLFs0LDAsIlxcZGlzcHtBfSIsMl0sWzQsMSwiIiwxLHsibGV2ZWwiOjIsInN0eWxlIjp7ImJvZHkiOnsibmFtZSI6ImRhc2hlZCJ9LCJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzQsMiwiXFx2YXJfQSJdXQ==
 \begin{center}\begin{tikzcd}
 	{\Ga \cdot A} \\
 	& {\Ga \cdot A} & \Term \\
@@ -458,13 +490,12 @@ Again, internally we can define a function
 which uses $J$ to transport along the proof of equality to produce an equivalence.
 
 \begin{defn}\label{defn:NaturalModelUnivalentU}
-% \lean{CategoryTheory.NaturalModel.NaturalModelUnivalentU}
+% \lean{Model.StructuredUniverse.UnivalentU}
 \notready
 \uses{defn:NaturalModelRussell}
   Univalence for universe $\U$ states that \textsf{IdToEquiv} itself is an equivalence
   \[ \mathsf{ua} : \mathsf{IsBigEquiv} (\mathsf{IdToEquiv} A \, B)\]
-  Note that this statement is large, i.e. not a type in the universe $\U$.
-  % https://q.uiver.app/#q=WzAsMyxbMSwxLCJcXFUgXFxjZG90IFxcVSJdLFswLDAsIlxcVSBcXGNkb3QgXFxVIFxcY2RvdCBcXElkIl0sWzIsMCwiXFxVIFxcY2RvdCBcXFUgXFxjZG90IFxcbWF0aHNme0VxdWl2fSJdLFsxLDBdLFsyLDBdLFsxLDIsIlxcbWF0aHNme0lkVG9FcXVpdn0iXV0=
+  Note that this statement is large, i.e.\ not a type in the universe $\U$.
   \begin{center}\begin{tikzcd}
 	          {\U \cdot \U \cdot \Id} && {\U \cdot \U \cdot \mathsf{Equiv}} \\
 	          & {\U \cdot \U}
@@ -477,8 +508,8 @@ which uses $J$ to transport along the proof of equality to produce an equivalenc
 
 \section{Extensional identity types and UIP}
 
-In this section we outline variations on the identity type in the
-natural model.
+In this section we outline variations on the identity type in a structured
+universe in $(\catC, R)$.
 We will describe these as additional structure on $\Id$,
 as opposed to introducing different identity types.
 
@@ -486,15 +517,14 @@ as opposed to introducing different identity types.
 
 \begin{defn}[Extensional types]
   \label{defn:NaturalModelEq}
-  \uses{defn:NaturalModel}
+  \uses{defn:NaturalModel, defn:NaturalModelId}
 The first option is fully extensional identity types,
-i.e. those satisfying equality reflection and uniqueness of identity proofs (UIP).
+i.e.\ those satisfying equality reflection and uniqueness of identity proofs (UIP).
 Equality reflection says that if one can construct a term satisfying $\Id(a,b)$
 then we have that definitionally $a \equiv b$,
-i.e. they are equal morphisms in the natural model.
-This amounts to just requiring that \ref{eq:Id} is a pullback,
-i.e. $\rho$ is an isomorphism
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFRlcm0iXSxbMCwxLCJcXHRwIFxcdGltZXNfXFxUeXBlIFxcdHAiXSxbMSwxLCJcXFR5cGUiXSxbMSwwLCJcXFRlcm0iXSxbMCwxLCJcXGRlIiwyXSxbMSwyLCJcXElkIiwyXSxbMywyLCJcXHRwIl0sWzAsMywiXFxyZWZsIl0sWzAsMiwiIiwxLHsic3R5bGUiOnsibmFtZSI6ImNvcm5lciJ9fV1d
+i.e.\ they are equal morphisms into $\Term$.
+This amounts to requiring that \ref{eq:Id} is a pullback,
+i.e.\ $\rho$ is an isomorphism
 \begin{center}\begin{tikzcd}
 	\Term & \Term \\
 	{\tp \times_\Type \tp} & \Type
@@ -506,15 +536,14 @@ i.e. $\rho$ is an isomorphism
 \end{tikzcd}\end{center}
 Note that this means $\Star{\rho}$ is an isomorphism,
 from which it follows that \ref{eq:JDefinition1} is also a pullback,
-i.e. $\ep$ is an isomorphism.
-% https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFBvbHl7cX0ge1xcVGVybX0iXSxbMCwxLCJcXFBvbHl7cX0ge1xcVHlwZX0iXSxbMSwxLCJcXFBvbHl7XFx0cH0ge1xcVGVybX0iXSxbMSwwLCJcXFBvbHl7XFx0cH0ge1xcVGVybX0iXSxbMCwxLCJcXFBvbHl7cX0ge1xcdHB9IiwyXSxbMSwyLCJcXFN0YXJ7XFxyaG99X3tcXFR5cGV9IiwyXSxbMywyLCJcXFBvbHl7XFx0cH0ge1xcdHB9Il0sWzAsMywiXFxTdGFye1xccmhvfV97XFxUZXJtfSJdLFswLDIsIiIsMSx7InN0eWxlIjp7Im5hbWUiOiJjb3JuZXIifX1dXQ==
+i.e.\ $\ep$ is an isomorphism.
 \begin{center}\begin{tikzcd}
-	{\Poly{q} {\Term}} & {\Poly{\tp} {\Term}} \\
-	{\Poly{q} {\Type}} & {\Poly{\tp} {\Term}}
+	{\Poly{q} {\Term}} & {\Poly{\id_{\Term}} {\Term}} \\
+	{\Poly{q} {\Type}} & {\Poly{\id_{\Term}} {\Type}}
 	\arrow["{\Star{\rho}_{\Term}}", from=1-1, to=1-2]
 	\arrow["{\Poly{q} {\tp}}"', from=1-1, to=2-1]
 	\arrow["\lrcorner"{anchor=center, pos=0.125}, draw=none, from=1-1, to=2-2]
-	\arrow["{\Poly{\tp} {\tp}}", from=1-2, to=2-2]
+	\arrow["{\Poly{\id_{\Term}} {\tp}}", from=1-2, to=2-2]
 	\arrow["{\Star{\rho}_{\Type}}"', from=2-1, to=2-2]
 \end{tikzcd}\end{center}
 \end{defn}
@@ -528,11 +557,10 @@ We could only require UIP:
 \begin{defn}[Identity types satisfying UIP]
   \label{defn:NaturalModelIdUIP}
   \uses{defn:NaturalModelId}
-  Say an identity type in a natural model satisfies UIP if
+  Say an identity type in a structured universe satisfies UIP if
   $I \to \tp \times_{\Type} \tp$ is a strict proposition,
   meaning for any $(a,b) : \Ga \to \tp \times_{\Type} \tp$
-  there it at most one lift
-% https://q.uiver.app/#q=WzAsMyxbMCwxLCJcXEdhIl0sWzEsMSwiXFx0cCBcXHRpbWVzX1xcVHlwZSBcXHRwIl0sWzEsMCwiSSJdLFswLDEsIihhLGIpIiwyXSxbMiwxXSxbMCwyLCIhIiwwLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoiZGFzaGVkIn19fV1d
+  there is at most one lift
 \begin{center}\begin{tikzcd}
 	& I \\
 	\Ga & {\tp \times_\Type \tp}
@@ -546,10 +574,10 @@ One might wonder what other variations we could
 come up with by tweaking the pullback conditions.
 In fact, only requiring that $\rho$ has a section
 is equivalent to requiring that $\rho$ is an isomorphism.
-So this just the extensional case again.
+So this is just the extensional case again.
 
 If we require instead that $\ep$ is an isomorphism
 then this is giving an $\eta$-rule for $J$,
 from which we can prove equality reflection and UIP
 \cite{streicher1995ExtensionalConceptsInIntensionalTypeTheory}.
-So this just the extensional case again.
+So this is just the extensional case again.

@@ -1,5 +1,12 @@
+import HoTTLean.ForMathlib.CategoryTheory.Clan
+import HoTTLean.ForMathlib.CategoryTheory.Polynomial
 import HoTTLean.Groupoids.Sigma
 import HoTTLean.Groupoids.Pi
 import HoTTLean.Groupoids.Id
+import HoTTLean.Groupoids.SplitIsofibration
+import HoTTLean.Groupoids.StructuredModel
 import HoTTLean.Model.Unstructured.Interpretation
+import HoTTLean.Model.Structured.StructuredUniverse
+import HoTTLean.Model.Structured.UHom
+import HoTTLean.Model.Structured.Interpretation
 import HoTTLean.Frontend.Commands

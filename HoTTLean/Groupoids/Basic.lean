@@ -8,7 +8,7 @@ import HoTTLean.Grothendieck.Groupoidal.IsPullback
 import HoTTLean.ForMathlib.CategoryTheory.FreeGroupoid
 
 /-!
-Here we construct universes for the groupoid natural model.
+Here we construct universes for the groupoid model in the π-clan of split isofibrations.
 -/
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
@@ -21,15 +21,15 @@ namespace CategoryTheory.PGrpd
 def pGrpdToGroupoidalAsSmallFunctor : PGrpd.{v, v} ⥤
     ∫(Grpd.asSmallFunctor.{w, v, v}) :=
   Grothendieck.functorTo PGrpd.forgetToGrpd
-  (fun x => AsSmall.up.obj.{v, v, w} x.fiber)
-  (fun f => AsSmall.up.map f.fiber)
+  (fun x => ⟨x.fiber⟩)
+  (fun f => ⟨f.fiber⟩)
   (by aesop_cat)
   (by aesop_cat)
 
 def groupoidalAsSmallFunctorToPGrpd :
     ∫(Grpd.asSmallFunctor.{w, v, v}) ⥤ PGrpd.{v,v} :=
   PGrpd.functorTo Groupoidal.forget
-  (fun x => AsSmall.down.obj.{v, v, w} x.fiber)
+  (fun x => AsSmall.down.obj x.fiber)
   (fun f => AsSmall.down.map f.fiber)
   (by aesop_cat)
   (by aesop_cat)
@@ -100,6 +100,7 @@ theorem toCoreAsSmallEquiv_apply_comp_right (A : Γ ⥤ coreAsSmall C) (F : C �
     toCoreAsSmallEquiv (A ⋙ coreAsSmallFunctor F) = toCoreAsSmallEquiv A ⋙ F := by
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 theorem toCoreAsSmallEquiv_symm_apply_comp_left (A : Γ ⥤ C) :
     toCoreAsSmallEquiv.symm (σ ⋙ A) = σ ⋙ toCoreAsSmallEquiv.symm A := by
   dsimp only [toCoreAsSmallEquiv, Equiv.symm_trans_apply, Equiv.symm_symm, Grpd.comp_eq_comp]
