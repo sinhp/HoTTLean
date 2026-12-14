@@ -1,4 +1,9 @@
-import HoTTLean.Syntax.Synth
+module
+
+public import HoTTLean.Syntax.Synth
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -29,11 +34,11 @@ open Classical
 instance : LE (Axioms χ) where
   le E E' := ∀ ⦃c p⦄, (E c) = some p → (E' c) = some p
 
-instance : IsRefl (Axioms χ) (· ≤ ·) where
-  refl _ _ _ := id
+instance : Std.Refl (· ≤ · : Axioms χ → Axioms χ → Prop) where
+  refl _ _ _ h := h
 
-instance : IsTrans (Axioms χ) (· ≤ ·) where
-  trans _ _ _ h h' _ _ Ec := h' (h Ec)
+instance : Trans (· ≤ · : Axioms χ → Axioms χ → Prop) (· ≤ ·) (· ≤ ·) where
+  trans h h' _ _ Ec := h' (h Ec)
 
 theorem empty_le (E : Axioms χ) : empty χ ≤ E := nofun
 
@@ -55,7 +60,7 @@ theorem le_snoc {E E' : Axioms χ} (le : E ≤ E') (l c A l_le A_cl) (Ec : E c =
 
 theorem le_snoc_self (E : Axioms χ) (l c A l_le A_cl) (Ec : E c = none) :
     E ≤ E.snoc l c A l_le A_cl :=
-  le_snoc (refl _) l c A l_le A_cl Ec
+  le_snoc (fun _ _ h => h) l c A l_le A_cl Ec
 
 theorem snoc_le {E E' : Axioms χ} (le : E ≤ E') (l c A l_le A_cl)
     (E'c : E' c = some ⟨(A, l), ⟨A_cl, l_le⟩⟩) :
@@ -111,3 +116,4 @@ theorem Axioms.Wf.snoc {E : Axioms χ} {A l}
   . exact (Ewf Ed).of_axioms_le le
 
 end SynthLean
+

@@ -1,10 +1,16 @@
-import HoTTLean.Syntax.Inversion
-import HoTTLean.Model.Unstructured.UHom
+module
 
-import HoTTLean.ForMathlib
+public import HoTTLean.Syntax.Inversion
+public import HoTTLean.Model.Unstructured.UHom
+
+public import HoTTLean.ForMathlib
+
+
+@[expose] public section
 
 macro "simp_part" loc:(Lean.Parser.Tactic.location)? : tactic =>
-  `(tactic| simp only [
+  `(tactic| set_option backward.isDefEq.respectTransparency false in
+    simp only [
     Part.mem_assert_iff, Part.mem_bind_iff, Part.mem_map_iff,
     Part.pure_eq_some, Part.bind_eq_bind, Part.map_bind,
     Part.map_some, Part.mem_bind_iff, Part.mem_some_iff,
@@ -637,14 +643,15 @@ def sub1 {se : Γ.1 ⟶ s[l].Tm}
 @[simp] theorem sub1_toSb {se : Γ.1 ⟶ s[l].Tm}
     (A : Γ.1 ⟶ s[l].Ty) (e) (eq : se ≫ s[l].tp = A) (H : se ∈ I.ofTerm Γ l e) :
     (sub1 llen A e eq H).toSb = Expr.toSb e := by
-  simp [sub1, toSb, Expr.toSb]
+  rfl
 
 def up {Δ Γ σ full} (sσ : I.CSb Δ Γ σ full)
     {l} (llen : l < s.length + 1) (A : Γ.1 ⟶ s[l].Ty)
     (A' := σ ≫ A) (eq : σ ≫ A = A' := by rfl) :
     I.CSb (Δ.snoc llen A') (Γ.snoc llen A) (s[l].substWk σ A _ eq) full := by
   refine ((CSb.wk _ _ false).comp sσ).snoc' _ _ (.bvar 0) (by simp) _ ?_
-  simp [UHomSeq.CObj.var, UHomSeq.ExtSeq.var]
+  simp [UHomSeq.CObj.var, UHomSeq.ExtSeq.var, Part.assert_pos rfl]
+  exact Part.mem_some _
 
 @[simp] theorem up_toSb {Δ Γ σ full} (sσ : I.CSb Δ Γ σ full)
      {l} {llen : l < s.length + 1} {A A'} {eq : σ ≫ A = A'} :
@@ -658,6 +665,7 @@ end CSb
 open UHomSeq PolymorphicSigma PolymorphicPi PolymorphicIdIntro PolymorphicIdElim
 variable (slen : univMax ≤ s.length)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem mem_ofType_ofTerm_subst' {full}
     (IH : full = true → ∀ {Δ Γ l} (llen : l < s.length + 1) {sσ} (σ : I.CSb Δ Γ sσ false) {se e},
       se ∈ I.ofTerm Γ l e llen → sσ ≫ se ∈ I.ofTerm Δ l (Expr.subst σ.toSb e) llen)
@@ -683,8 +691,7 @@ theorem mem_ofType_ofTerm_subst' {full}
     refine ⟨_, (ihA llen.1 σ).1 hA, _, ?_, rfl⟩
     rw [← CSb.up_toSb]; exact (ihB llen.2 (σ.up llen.1 A)).1 hB
   case Id.left ihA iha ihb =>
-    obtain := I.mem_ofType_Id.1 H; simp at H llen
-    obtain ⟨A, hA, a, ha, b, hb, eq, eq', rfl⟩ := H
+    obtain ⟨A, hA, a, ha, b, hb, eq, eq', rfl⟩ := I.mem_ofType_Id.1 H
     simp only [Expr.subst, ← Id_comp, mem_ofType_Id]
     refine ⟨_, (ihA llen σ).1 hA, _, (iha llen σ).2 ha, _, (ihb llen σ).2 hb, ?_, ?_, rfl⟩
       <;> simp [eq, eq']
@@ -704,7 +711,7 @@ theorem mem_ofType_ofTerm_subst' {full}
     simp [ofTerm_bvar] at H
     simp [Expr.subst]
     induction σ generalizing i with simp [CSb.toSb, *]
-    | wk => exact CObj.mem_var_succ.2 ⟨_, ‹_›, rfl⟩
+    | wk => exact ⟨_, ‹_›, rfl⟩
     | @comp _ _ _ _ _ full σ τ ih1 ih2 =>
       simp [Expr.comp]
       cases full with
@@ -759,8 +766,8 @@ theorem mem_ofType_ofTerm_subst' {full}
     · simp [*, Sig_comp]
   case refl iht =>
     obtain ⟨t, ht, rfl⟩ := I.mem_ofTerm_refl.1 H
-    simp only [Expr.subst, ← refl_comp, mem_ofTerm_refl]
-    exact ⟨_, (iht llen σ).2 ht, rfl⟩
+    simp only [Expr.subst, mem_ofTerm_refl]
+    exact ⟨_, (iht llen σ).2 ht, by simp [← refl_comp]⟩
   case idRec iht ihM ihr ihu ihh =>
     obtain ⟨ilen, t, ht, A, Aeq, I, Ieq, M, hM, r, hr, rtp, u, hu, utp, h, hh, htp, rfl⟩ :=
       I.mem_ofTerm_idRec.1 H
@@ -798,12 +805,13 @@ theorem mem_ofType_wk {e l l' hl} (hl' : l' < s.length + 1)
     (s[l'].disp X) ≫ se ∈ I.ofType (Γ.snoc hl' X) l (Expr.subst Expr.wk e) hl :=
   (I.mem_ofType_ofTerm_subst hl (.wk hl' X) rfl).1 H
 
+set_option backward.isDefEq.respectTransparency false in
 theorem mem_ofType_of_isClosed {e l} (e_cl : e.isClosed)
     (Γ : s.CObj) (hl : l < s.length + 1) {se} (se_mem : se ∈ I.ofType s.nilCObj l e hl) :
     isTerminal.from Γ.1 ≫ se ∈ I.ofType Γ l e hl := by
   rcases Γ with ⟨_, ext⟩
   induction ext
-  · convert se_mem; simp
+  · simpa [UHomSeq.nilCObj] using se_mem
   · rename_i X se_mem
     have := I.mem_ofType_wk (X := X) (by omega) se_mem
     convert this using 1 <;>
@@ -831,6 +839,7 @@ theorem mem_ofTerm_toSb {e l l' hl} (hl' : l' < s.length + 1)
 
 /-! ## Soundness of interpretation -/
 
+set_option backward.isDefEq.respectTransparency false in
 theorem tp_sound {Γ i A l} (H : Lookup Γ i A l) {sΓ} (hΓ : sΓ ∈ I.ofCtx Γ) :
     ∃ llen, ∃ sA ∈ sΓ.tp llen i, sA ∈ I.ofType sΓ l A llen := by
   induction H generalizing sΓ with (
@@ -954,6 +963,7 @@ theorem WfTmIH.bvar {Γ A i l} (H : Lookup Γ i A l) : I.WfCtxIH Γ → I.WfTmIH
     have ⟨llen, _, h1, h2⟩ := I.var_sound H hΓ
     ⟨_, ‹_›, llen, _, h2, _, h1, rfl⟩
 
+set_option backward.isDefEq.respectTransparency false in
 theorem EqTmIH.lam {Γ A A' B t t' l l'} :
     I.EqTpIH Γ l A A' → I.EqTmIH ((A, l) :: Γ) l' B t t' →
     I.EqTmIH Γ (max l l') (Expr.pi l l' A B) (Expr.lam l l' A t) (Expr.lam l l' A' t')
@@ -1040,6 +1050,7 @@ theorem EqTmIH.refl_tm {Γ A t t' l} :
       ?_⟩
     simp; congr
 
+set_option backward.isDefEq.respectTransparency false in
 theorem EqTmIH.idRec {Γ A M M' t t' r r' u u' h h' l l'} :
     I.EqTmIH Γ l A t t' →
     I.EqTpIH ((.Id l (.subst .wk A) (.subst .wk t) (.bvar 0), l) :: (A, l) :: Γ) l' M M' →
@@ -1093,6 +1104,7 @@ theorem EqTmIH.code {Γ A A' l} (_ : l < univMax) :
       I.mem_ofTerm_code.2 ⟨_, rfl, _, hA', by simp⟩,
       s.code_tp ..⟩
 
+set_option backward.isDefEq.respectTransparency false in
 theorem EqTmIH.app_lam {Γ A B t u l l'} :
     I.WfTmIH ((A, l) :: Γ) l' B t → I.WfTmIH Γ l A u →
     I.EqTmIH Γ l' (Expr.subst u.toSb B) (Expr.app l l' B (Expr.lam l l' A t) u)
@@ -1128,6 +1140,7 @@ theorem EqTmIH.fst_snd_pair {Γ A B t u l l'} :
        ⟨_, hΓ, _, _, I.mem_ofType_toSb _ ht ttp hB, _,
         I.mem_ofTerm_snd.2 ⟨_, _, hA, _, hB, _, hp, tp, (snd_pair ..).symm⟩, hu, utp⟩⟩
 
+set_option backward.isDefEq.respectTransparency false in
 theorem EqTmIH.idRec_refl {Γ A M t r l l'} :
     I.WfTmIH Γ l A t →
     I.WfTpIH ((.Id l (.subst .wk A) (.subst .wk t) (.bvar 0), l) :: (A, l) :: Γ) l' M →
@@ -1152,10 +1165,11 @@ theorem EqTmIH.idRec_refl {Γ A M t r l l'} :
     have sr := rtp ▸ Part.mem_unique hR sM
     have ir := I.mem_ofTerm_idRec.2 ⟨_, _, ht, _, ttp, B, by simp [Beq, sAeq],
       _, hM, _, hr, by simp [ttp, sr], _, ht, ttp, _, h1, by simp [ttp],
-        by rw! [ttp, PolymorphicIdElim.idRec_refl (I_eq := _)]⟩
+        by rw! [ttp, PolymorphicIdElim.idRec_refl (I_eq := _)]; rfl⟩
     ⟨_, hΓ, _, _, sM, _, ir, hr, sr⟩
   simp [Beq, ← Id_comp, sAeq, ttp]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem EqTmIH.lam_app {Γ A B f l l'} :
     I.WfTmIH Γ (max l l') (.pi l l' A B) f →
     I.EqTmIH Γ (max l l') (.pi l l' A B) f
@@ -1179,6 +1193,7 @@ theorem EqTmIH.lam_app {Γ A B f l l'} :
       congr 1
       apply (s[l].disp_pullback _).hom_ext <;> simp
 
+set_option backward.isDefEq.respectTransparency false in
 theorem EqTmIH.pair_fst_snd {Γ A B p l l'} :
     I.WfTmIH Γ (max l l') (Expr.sigma l l' A B) p →
     I.EqTmIH Γ (max l l') (Expr.sigma l l' A B) p
@@ -1308,7 +1323,7 @@ def interpTy (H : E ∣ Γ ⊢[l] A) : (I.interpCtx H.wf_ctx |>.1) ⟶ (s[l]'(H.
     cases Part.mem_unique (I.interpCtx_mem H.wf_ctx) h1
     apply Part.dom_iff_mem.mpr h2
 
-@[simp] theorem interpTy_mem (H : E ∣ Γ ⊢[l] A) : I.interpTy H ∈ I.ofType _ l A :=
+@[simp] theorem interpTy_mem (H : E ∣ Γ ⊢[l] A) : I.interpTy H ∈ I.ofType _ l A (H.lt_slen slen) :=
   Part.get_mem ..
 
 theorem interpTy_eq (H : E ∣ Γ ⊢[l] A ≡ B) :
@@ -1326,7 +1341,7 @@ def interpTm (H : E ∣ Γ ⊢[l] t : A) :
     cases Part.mem_unique (I.interpCtx_mem H.wf_ctx) h1
     exact h2
 
-@[simp] theorem interpTm_mem (H : E ∣ Γ ⊢[l] t : A) : I.interpTm H ∈ I.ofTerm _ l t :=
+@[simp] theorem interpTm_mem (H : E ∣ Γ ⊢[l] t : A) : I.interpTm H ∈ I.ofTerm _ l t (H.lt_slen slen) :=
   Part.get_mem ..
 
 @[simp] theorem interpTm_tp (H : E ∣ Γ ⊢[l] t : A) :
@@ -1351,3 +1366,4 @@ def snoc [DecidableEq χ] (I : Interpretation χ s) (c : χ) (l : Nat) (l_lt : l
 
 end Interpretation
 end UnstructuredUniverse
+

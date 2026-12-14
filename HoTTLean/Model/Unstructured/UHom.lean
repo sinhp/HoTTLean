@@ -1,8 +1,13 @@
-import Mathlib.CategoryTheory.Limits.Shapes.StrictInitial
-import HoTTLean.ForMathlib
-import HoTTLean.Model.Unstructured.UnstructuredUniverse
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.StrictInitial
+public import HoTTLean.ForMathlib
+public import HoTTLean.Model.Unstructured.UnstructuredUniverse
 
 /-! Morphisms of unstructured models, and Russell-universe embeddings. -/
+
+
+@[expose] public section
 
 universe v u
 
@@ -35,7 +40,7 @@ def Hom.comp {M N O : UnstructuredUniverse Ctx} (α : Hom M N) (β : Hom N O) : 
   mapTy := α.mapTy ≫ β.mapTy
   pb := α.pb.paste_horiz β.pb
 
-def Hom.comp_assoc {M N O P : UnstructuredUniverse Ctx} (α : Hom M N) (β : Hom N O) (γ : Hom O P) :
+theorem Hom.comp_assoc {M N O P : UnstructuredUniverse Ctx} (α : Hom M N) (β : Hom N O) (γ : Hom O P) :
     comp (comp α β) γ = comp α (comp β γ) := by
   simp [comp]
 
@@ -55,10 +60,11 @@ def Hom.subst (M : UnstructuredUniverse Ctx)
     Hom (M.pullback ((σ) ≫ A)) (M.pullback A) :=
   let Aσ := (σ) ≫ A
   { mapTm :=
-    (M.disp_pullback A).lift (M.var Aσ) (M.disp Aσ ≫ σ) (by aesop_cat)
+    (M.disp_pullback A).lift (M.var Aσ) (M.disp Aσ ≫ σ) (by exact (M.disp_pullback Aσ).w.trans (Category.assoc _ _ _).symm)
     mapTy := (σ)
     pb := by
-      convert IsPullback.of_right' (M.disp_pullback Aσ) (M.disp_pullback A)}
+      change IsPullback _ (M.disp Aσ) (M.disp A) σ
+      exact IsPullback.of_right' (M.disp_pullback Aσ) (M.disp_pullback A)}
 
 @[simp] def Hom.extIsoExt {M N : UnstructuredUniverse Ctx} (h : Hom M N)
     {Γ} (A : Γ ⟶ M.Ty) : (N.ext (A ≫ h.mapTy)) ≅ (M.ext A) :=
@@ -99,7 +105,7 @@ def UHom.comp {M N O : UnstructuredUniverse Ctx} (α : UHom M N) (β : UHom N O)
   asTm := α.asTm ≫ β.mapTm
   U_pb := α.U_pb.paste_horiz β.pb
 
-def UHom.comp_assoc {M N O P : UnstructuredUniverse Ctx} (α : UHom M N) (β : UHom N O) (γ : UHom O P) :
+theorem UHom.comp_assoc {M N O P : UnstructuredUniverse Ctx} (α : UHom M N) (β : UHom N O) (γ : UHom O P) :
     comp (comp α β) γ = comp α (comp β γ) := by
   simp [comp, Hom.comp]
 
@@ -118,13 +124,11 @@ def UHom.ofTarskiU (M : UnstructuredUniverse Ctx) (U : (𝟭_ Ctx) ⟶ M.Ty) (El
   __ := M.pullbackHom El
   U
   asTm := M.var U
-  U_pb := (M.disp_pullback U).of_iso
-      (Iso.refl _)
-      (Iso.refl _)
-      (Iso.refl _)
-      (Iso.refl _)
-      (by simp) (isTerminal.hom_ext ..)
-      (by simp) (by simp)
+  U_pb := by
+    change IsPullback (M.var U) (isTerminal.from (M.ext U)) M.tp U
+    convert M.disp_pullback U using 1
+    exact isTerminal.hom_ext _ _
+
 
 section
 
@@ -400,3 +404,4 @@ class IdSeq (s : UHomSeq Ctx) where
 
 abbrev idIntro := @IdSeq.idIntro
 abbrev idElim := @IdSeq.idElim
+

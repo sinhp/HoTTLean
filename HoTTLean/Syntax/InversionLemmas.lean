@@ -1,4 +1,9 @@
-import HoTTLean.Syntax.Inversion
+module
+
+public import HoTTLean.Syntax.Inversion
+
+
+@[expose] public section
 
 namespace SynthLean
 variable {χ : Type*} {E : Axioms χ}
@@ -358,3 +363,4 @@ theorem WfTm.inv_code {Γ A C l₀} : E ∣ Γ ⊢[l₀] .code A : C →
     grind [EqTp.trans_tp, EqTp.symm_tp]
 
 end SynthLean
+

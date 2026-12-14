@@ -1,4 +1,9 @@
-import HoTTLean.Syntax.EqCtx
+module
+
+public import HoTTLean.Syntax.EqCtx
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -27,3 +32,4 @@ axiom EqTp.inv_Id {Γ A A' t u t' u' l₀ l l'} :
     l₀ = l ∧ l₀ = l' ∧ (E ∣ Γ ⊢[l₀] A ≡ A') ∧ (E ∣ Γ ⊢[l₀] t ≡ t' : A) ∧ (E ∣ Γ ⊢[l₀] u ≡ u' : A)
 
 end SynthLean
+

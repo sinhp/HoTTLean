@@ -1,4 +1,10 @@
-import Lean.Meta.Tactic.Simp
+module
+
+public meta import Lean.Meta.Tactic.Simp.Attr
+public import Lean.Meta.Tactic.Simp
+
+
+@[expose] public section
 
 universe u
 
@@ -42,10 +48,11 @@ inductive Expr where
 
 @[simp]
 theorem Expr.sizeOf_pos {χ} (e : Expr χ) : 0 < sizeOf e := by
-  induction e <;> { dsimp; omega }
+  induction e <;> simp <;> omega
 
 /-- A convergent rewriting system for the HoTT0 σ-calculus. -/
 -- The attribute has to be initialized here for use in downstream modules.
 register_simp_attr autosubst
 
 end SynthLean
+

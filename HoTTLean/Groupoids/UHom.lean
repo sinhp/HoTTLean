@@ -1,6 +1,11 @@
-import HoTTLean.Model.Unstructured.UHom
-import HoTTLean.Groupoids.Pi
-import HoTTLean.Groupoids.Id
+module
+
+public import HoTTLean.Model.Unstructured.UHom
+public import HoTTLean.Groupoids.Pi
+public import HoTTLean.Groupoids.Id
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -94,3 +99,4 @@ instance : uHomSeq.IdSeq where
   | 3, 3, ilen, jlen => UId.{_,4}
   | i, (j+4), ilen, jlen => by simp [uHomSeq] at jlen; omega
   | (i+4), j, ilen, jlen => by simp [uHomSeq] at ilen; omega
+

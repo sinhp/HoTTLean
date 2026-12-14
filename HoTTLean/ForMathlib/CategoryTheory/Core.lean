@@ -1,5 +1,10 @@
-import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
-import HoTTLean.ForMathlib.CategoryTheory.Grpd
+module
+
+public import HoTTLean.ForMathlib.CategoryTheory.Functor.IsPullback
+public import HoTTLean.ForMathlib.CategoryTheory.Grpd
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -22,15 +27,14 @@ variable {C : Type u} [Category.{v} C] {D : Type u₁} [Category.{v₁} D]
   subst h
   rfl
 
-def comp_inclusion_injective {l0 l1 : D ⥤ Core C} (hl : l0 ⋙ inclusion C = l1 ⋙ inclusion C) : l0 = l1 := by
+theorem comp_inclusion_injective {l0 l1 : D ⥤ Core C} (hl : l0 ⋙ inclusion C = l1 ⋙ inclusion C) : l0 = l1 := by
   fapply Functor.ext
   · intro x
     ext
     exact Functor.congr_obj hl x
   · intro x y f
-    ext
-    convert Functor.congr_hom hl f
-    simp
+    apply (inclusion C).map_injective
+    simpa [Functor.comp_map, inclusion, eqToHom_iso] using Functor.congr_hom hl f
 
 lemma core_comp_inclusion (F : C ⥤ D) :
     F.core ⋙ inclusion D = inclusion C ⋙ F :=
@@ -38,7 +42,7 @@ lemma core_comp_inclusion (F : C ⥤ D) :
 
 def map : Cat.{v,u} ⥤ Grpd.{v,u} where
   obj C := Grpd.of (Core C)
-  map F := Grpd.homOf (F.core)
+  map F := Grpd.homOf (F.toFunctor.core)
 
 variable {Γ : Type u} [Groupoid.{v} Γ]
 
@@ -50,9 +54,8 @@ def functorToCoreEquiv : Γ ⥤ D ≃ Γ ⥤ Core D where
   invFun := forgetFunctorToCore.obj
   left_inv _ := rfl
   right_inv _ := by
-    fapply Functor.ext
-    · aesop_cat
-    · aesop_cat
+    apply comp_inclusion_injective
+    rfl
 
 variable {C : Type u₁} [Category.{v₁} C]
 variable {G : Type u₂} [Groupoid.{v₂} G]
@@ -62,17 +65,6 @@ variable {C' : Type u₃} [Category.{v₃} C']
 @[simp]
 theorem functorToCore_comp_inclusion (H : G ⥤ C) :
   functorToCore H ⋙ inclusion _ = H := rfl
-
-theorem functorToCore_comp_left (H : G ⥤ C) (F : G' ⥤ G) :
-    functorToCore (F ⋙ H) = F ⋙ functorToCore H := by
-  apply Functor.ext
-  · simp [functorToCore]
-  · intro
-    rfl
-
-theorem functorToCore_comp_right (H : G ⥤ C) (F : C ⥤ C') :
-    functorToCore (H ⋙ F) = functorToCore H ⋙ F.core := by
-  rfl
 
 theorem functorToCoreEquiv_symm_apply_comp_left (H : G ⥤ Core C) (F : G' ⥤ G) :
     functorToCoreEquiv.symm (F ⋙ H) = F ⋙ functorToCoreEquiv.symm H :=
@@ -94,22 +86,11 @@ def adjunction : Grpd.forgetToCat ⊣ Core.map where
   unit := {
     app G := Grpd.homOf (Core.functorToCore (Functor.id _))
     naturality _ _ F := by
-      simp [Core.map, Grpd.comp_eq_comp,
-        ← functorToCore_comp_left,
+      change F ⋙ functorToCore (𝟭 _) = functorToCore (𝟭 _) ⋙ F.core
+      simp [← functorToCore_comp_left,
         ← functorToCore_comp_right,
-        Functor.id_comp, Functor.comp_id, Grpd.forgetToCat]}
+        Functor.id_comp, Functor.comp_id]}
   counit := {app C := Cat.homOf (Core.inclusion C)}
-
-/-- Mildly evil. -/
-theorem inclusion_comp_functorToCore : inclusion G ⋙ functorToCore (𝟭 G) = Functor.id (Core G) := by
-    apply Functor.ext
-    · intro x y f
-      simp only [Core.inclusion, Core.functorToCore, Functor.id_map,
-        Functor.comp_map, Groupoid.inv_eq_inv, IsIso.Iso.inv_hom,
-        eqToHom_refl, Category.comp_id, Category.id_comp]
-      rfl
-    · intro
-      rfl
 
 theorem functorToCore_inclusion_apply {C : Type u} [Category.{v} C] :
     Core.functorToCore (Core.inclusion C) = Functor.id (Core C) :=
@@ -146,6 +127,7 @@ variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
 variable {E : Type*} [Category E] (En : E ⥤ C) (Ew : E ⥤ Core D)
   (hE : En ⋙ F = Ew ⋙ inclusion D)
 
+set_option backward.isDefEq.respectTransparency.types false in
 def lift : E ⥤ Core C where
   obj x := ⟨ En.obj x ⟩
   map {x y} f := ⟨ @asIso _ _ _ _ (En.map f) $ by
@@ -160,17 +142,11 @@ def lift : E ⥤ Core C where
     have : IsIso (F.map (En.map f)) := by rw [h]; exact Iso.isIso_hom f'
     exact Functor.ReflectsIsomorphisms.reflects F (En.map f) ⟩
 
-def fac_left : lift F En Ew hE ⋙ inclusion C = En := rfl
+theorem fac_left : lift F En Ew hE ⋙ inclusion C = En := rfl
 
-def fac_right : lift F En Ew hE ⋙ F.core = Ew := by
-  fapply Functor.ext
-  · intro x
-    ext
-    exact Functor.congr_obj hE x
-  · intro x y f
-    ext
-    convert Functor.congr_hom hE f
-    simp
+theorem fac_right : lift F En Ew hE ⋙ F.core = Ew := by
+  apply comp_inclusion_injective
+  exact hE
 
 def universal : (lift : E ⥤ Core C) ×' lift ⋙ inclusion C = En ∧ lift ⋙ F.core = Ew ∧
     ∀ {l0 l1 : E ⥤ Core C}, l0 ⋙ inclusion C = l1 ⋙ inclusion C → l0 ⋙ F.core = l1 ⋙ F.core → l0 = l1 :=
@@ -220,3 +196,4 @@ end Core
 end ULift
 
 end CategoryTheory
+

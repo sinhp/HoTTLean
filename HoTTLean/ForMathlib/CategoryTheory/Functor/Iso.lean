@@ -1,5 +1,10 @@
-import Mathlib.CategoryTheory.Functor.Category
-import Mathlib.CategoryTheory.Category.ULift
+module
+
+public import Mathlib.CategoryTheory.Functor.Category
+public import Mathlib.CategoryTheory.Category.ULift
+
+
+@[expose] public section
 
 universe v u v₁ u₁ v₂ u₂
 
@@ -360,3 +365,4 @@ def downIso : AsSmall C ≅≅ C where
   inv := AsSmall.up
 
 end CategoryTheory.AsSmall
+

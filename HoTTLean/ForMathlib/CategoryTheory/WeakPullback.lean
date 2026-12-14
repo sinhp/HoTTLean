@@ -1,5 +1,10 @@
-import Mathlib.CategoryTheory.CommSq
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+module
+
+public import Mathlib.CategoryTheory.CommSq
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+
+
+@[expose] public section
 
 noncomputable section
 
@@ -33,18 +38,21 @@ def coherentLift [HasPullbacks C] : W ⟶ P :=
 
 @[simp]
 lemma coherentLift_fst [HasPullbacks C] : wp.coherentLift a b h ≫ fst = a := by
-  simp [coherentLift]
+  simp only [coherentLift, Category.assoc, wp.lift_fst, pullback.lift_fst]
 
 @[simp]
 lemma coherentLift_snd [HasPullbacks C] : wp.coherentLift a b h ≫ snd = b := by
-  simp [coherentLift]
+  simp only [coherentLift, Category.assoc, wp.lift_snd, pullback.lift_snd]
 
 lemma coherentLift_comp_left [HasPullbacks C] {W'} (σ : W' ⟶ W) :
     σ ≫ wp.coherentLift a b h =
     wp.coherentLift (σ ≫ a) (σ ≫ b) (by simp [h]) := by
   simp only [coherentLift, ← Category.assoc]
-  congr 1; ext <;> simp
+  congr 1
+  apply pullback.hom_ext <;>
+    simp only [Category.assoc, pullback.lift_fst, pullback.lift_snd]
 
 end WeakPullback
 end CategoryTheory
 end
+

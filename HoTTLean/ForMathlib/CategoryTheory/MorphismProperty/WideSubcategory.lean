@@ -3,8 +3,10 @@ Copyright (c) 2024 Sina Hazratpour. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sina Hazratpour, Joseph Hua
 -/
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mathlib.CategoryTheory.MorphismProperty.Composition
+module
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mathlib.CategoryTheory.MorphismProperty.Composition
 
 /-!
 # Wide subcategories
@@ -23,6 +25,9 @@ The instance `WideSubcategory.category` provides a category structure on `WideSu
 whose objects are the objects of `C` and morphisms are the morphisms in `C` which have the
 property `P`.
 -/
+
+
+@[expose] public section
 
 namespace CategoryTheory
 
@@ -135,7 +140,7 @@ lemma WideSubcategory.hext {X X' : P.WideSubcategory} (hX : X.1 ≍ X'.1) : X �
 lemma WideSubcategory.hom_hext {X X' Y Y' : P.WideSubcategory} (hX : X.1 ≍ X'.1)
     (hY : Y.1 ≍ Y'.1) (f : X ⟶ Y) (f' : X' ⟶ Y') (hf : f.1 ≍ f'.1) : f ≍ f' := by
   cases X; cases X'; cases Y; cases Y'; subst hX hY
-  simp only [Set.mem_setOf_eq, heq_eq_eq] at *
+  simp only [Set.mem_ofPred_eq, heq_eq_eq] at *
   apply hom_ext
   assumption
 
@@ -150,3 +155,4 @@ end MorphismProperty
 -- alias InducedWideSubcategory := MorphismProperty.InducedWideCategory
 
 end CategoryTheory
+

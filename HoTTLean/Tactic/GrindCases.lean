@@ -1,4 +1,8 @@
-import Lean.Meta.Tactic
+module
+
+public meta import Lean.Meta.Tactic
+
+public meta section
 
 namespace SynthLean
 open Lean Elab Meta Tactic
@@ -41,3 +45,4 @@ possibly under a telescope of universal quantifiers. -/
 scoped elab "grind_cases" : tactic => elabGrindCases
 
 end SynthLean
+

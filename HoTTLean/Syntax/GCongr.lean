@@ -1,6 +1,12 @@
-import Mathlib.Tactic.GCongr
-import HoTTLean.Syntax.EqCtx
-import HoTTLean.Syntax.InversionLemmas
+module
+
+public import Mathlib.Tactic.GCongr
+public import Batteries.Tactic.Trans
+public import HoTTLean.Syntax.EqCtx
+public import HoTTLean.Syntax.InversionLemmas
+
+
+@[expose] public section
 
 namespace SynthLean
 
@@ -203,12 +209,13 @@ attribute [gcongr] EqTm.cong_idRec
 
 /-! ## Lemmas for substitution -/
 
-attribute [gcongr] WfTp.subst_eq
-attribute [gcongr] EqTp.subst_eq
-attribute [gcongr] WfTm.subst_eq
-attribute [gcongr] EqTm.subst_eq
+attribute [gcongr only] WfTp.subst_eq
+attribute [gcongr only] EqTp.subst_eq
+attribute [gcongr only] WfTm.subst_eq
+attribute [gcongr only] EqTm.subst_eq
 
 attribute [gcongr] EqTp.subst
 attribute [gcongr] EqTm.subst
 
 end SynthLean
+

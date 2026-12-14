@@ -1,7 +1,12 @@
-import Mathlib.CategoryTheory.NatTrans
-import Mathlib.CategoryTheory.Functor.TwoSquare
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.CommSq
-import HoTTLean.ForMathlib
+module
+
+public import Mathlib.CategoryTheory.NatTrans
+public import Mathlib.CategoryTheory.Functor.TwoSquare
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import HoTTLean.ForMathlib
+
+
+@[expose] public section
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
 
@@ -46,3 +51,4 @@ instance {A : Type*} [Category A] {B : Type*} [Groupoid B] :
   comp_inv := NatTrans.vcomp_inv
 
 end CategoryTheory
+

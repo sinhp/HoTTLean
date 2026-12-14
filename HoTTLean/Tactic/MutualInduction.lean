@@ -1,8 +1,12 @@
-import Lean.Meta.Tactic
+module
+
+public meta import Lean.Meta.Tactic
 
 /-! ## Mutual induction
 
 A rudimentary mutual induction tactic. Written with Claude Sonnet 4 assistance. -/
+
+public meta section
 
 namespace SynthLean
 open Lean Elab Meta Tactic
@@ -116,3 +120,4 @@ partial def elabMutualInduction (A : Ident) : TacticM Unit := withMainContext do
 scoped elab "mutual_induction" A:ident : tactic => elabMutualInduction A
 
 end SynthLean
+

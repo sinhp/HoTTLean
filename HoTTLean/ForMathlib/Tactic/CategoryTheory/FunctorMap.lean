@@ -3,11 +3,13 @@ Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Wojciech Nawrocki
 -/
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.Lean.Meta.Simp
-import Mathlib.Tactic.Simps.Basic
-import Mathlib.Util.AddRelatedDecl
-import Mathlib.Tactic.CategoryTheory.Reassoc
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public meta import Mathlib.Lean.Meta.Simp
+public meta import Mathlib.Tactic.Simps.Basic
+public meta import Mathlib.Util.AddRelatedDecl
+public meta import Mathlib.Tactic.CategoryTheory.Reassoc
 
 /-!
 # The `functor_map` attribute
@@ -33,9 +35,11 @@ namespace CategoryTheory
 universe v₁ u₁ v₂ u₂
 variable {C : Type u₁} [Category.{v₁} C]
 
-private theorem eq_functor_map {X Y : C} {f g : X ⟶ Y} (w : f = g) :
+public theorem eq_functor_map {X Y : C} {f g : X ⟶ Y} (w : f = g) :
     ∀ {D : Type u₂} [Category.{v₂} D] (F : C ⥤ D), F.map f = F.map g := by
   intros; rw [w]
+
+public meta section
 
 /-- Like `categorySimp` but also includes `Functor.map_comp`, `Functor.map_id`. -/
 def categorySimp' (e : Expr) : MetaM Simp.Result :=
@@ -56,24 +60,24 @@ def functorMapExpr (e : Expr) (lvl_params : Bool) : MetaM (Expr × List Level) :
     let some (hom, _, _) := eTp.eq? | throwError "expected an equality, got{indentD eTp}"
     if !hom.isAppOf ``Quiver.Hom then
       throwError "expected an equality of morphisms, got{indentD eTp}"
-    let [.succ v₁, u₁] := hom.getAppFn.constLevels! |
+    let [v₁, u₁] := hom.getAppFn.constLevels! |
       throwError "unexpected universe levels in{indentD hom.getAppFn}"
     let e' ← mkAppM' (.const ``eq_functor_map [v₁, u₁, v₂, u₂]) #[e]
     simpType categorySimp' e'
   return (e, [v₂, u₂])
 
-syntax (name := functor_map) "functor_map" (" (" &"attr" ":=" Parser.Term.attrInstance,* ")")? : attr
+syntax (name := functor_map) "functor_map" optAttrArg : attr
 
 initialize registerBuiltinAttribute {
   name := `functor_map
   descr := ""
   applicationTime := .afterCompilation
   add := fun src ref kind => match ref with
-  | `(attr| functor_map $[(attr := $stx?,*)]?) => MetaM.run' do
+  | `(attr| functor_map $optAttr) => MetaM.run' do
     if (kind != AttributeKind.global) then
       throwError "`functor_map` can only be used as a global attribute"
-    addRelatedDecl src "_functor_map" ref stx? fun type value levels => do
-      let (e, levels') ← functorMapExpr (← mkExpectedTypeHint value type) true
+    addRelatedDecl src (src.appendAfter "_functor_map") ref optAttr fun value levels => do
+      let (e, levels') ← functorMapExpr value true
       pure (e, levels ++ levels'.map fun | .param n => n | _ => panic! "")
   | _ => throwUnsupportedSyntax }
 
@@ -81,4 +85,7 @@ open Term in
 elab "functor_map_of% " t:term : term => do
   Prod.fst <$> functorMapExpr (← elabTerm t none) false
 
+end
+
 end CategoryTheory
+
