@@ -5,7 +5,7 @@ import HoTTLean.Grothendieck.Groupoidal.IsPullback
 import HoTTLean.Groupoids.Basic
 
 /-!
-Here we construct universes for the groupoid natural model.
+Here we construct pullback squares for universes in the groupoid model.
 
 -- TODO: flip all the diagrams in this file
 -/

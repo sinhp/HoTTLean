@@ -83,7 +83,8 @@ Fix a $\pi$-clan $(\catC, R)$ with a chosen terminal object $\terminal$ (\ref{de
 \begin{defn}[Russell universes]
   \label{defn:NaturalModelRussell}
   \uses{defn:NaturalModel}
-  % \lean{Model.StructuredUniverse.UHom, Model.StructuredUniverse.UHomSeq}
+  \lean{Model.StructuredUniverse.Hom, Model.StructuredUniverse.Hom.toUnstructured, Model.StructuredUniverse.Hom.ofUnstructured, Model.StructuredUniverse.Hom.cartesianNatTrans, Model.StructuredUniverse.UHom, Model.StructuredUniverse.UHom.toUnstructured, Model.StructuredUniverse.UHom.ofUnstructured, Model.StructuredUniverse.UHomSeq, Model.StructuredUniverse.UHomSeq.toUnstructured, Model.StructuredUniverse.UHomSeq.code, Model.StructuredUniverse.UHomSeq.el}
+  \leanok
   A collection of $N+1$ structured universes in $(\catC, R)$ with
   $N$ Russell-style universes and lifts consists of:
   \begin{itemize}
@@ -112,7 +113,7 @@ Fix a $\pi$-clan $(\catC, R)$ with a chosen terminal object $\terminal$ (\ref{de
 
 \begin{defn}\label{defn:NaturalModelPi}
 \uses{defn:NaturalModel, defn:NaturalModelRussell, defn:UvPoly, prop:UvPoly.equiv}
-\lean{Model.StructuredUniverse.PolymorphicPi, Model.StructuredUniverse.Pi, Model.StructuredUniverse.PolymorphicPi.toUnstructured, Model.StructuredUniverse.PolymorphicPi.ofUnstructured}
+\lean{Model.StructuredUniverse.PolymorphicPi, Model.StructuredUniverse.Pi, Model.StructuredUniverse.PolymorphicPi.toUnstructured, Model.StructuredUniverse.PolymorphicPi.ofUnstructured, Model.StructuredUniverse.PolymorphicPi.ofMonomorphic, Model.StructuredUniverse.UHomSeq.PiSeq, Model.StructuredUniverse.UHomSeq.PiSeq.ofMonomorphic, Model.StructuredUniverse.UHomSeq.PiSeq.toUnstructured}
 \leanok
 We write $\Poly{\tp_0}$ for the polynomial endofunctor
 (\ref{defn:UvPoly}) associated with a structured universe $\tp_0 : \Term_0 \to \Type_0$.
@@ -145,7 +146,7 @@ given by natural formation, abstraction, application, $\beta$, and $\eta$ operat
 
 \begin{defn}\label{defn:NaturalModelSigma}
 \uses{defn:NaturalModel, defn:NaturalModelRussell, defn:PolynomialComposition, prop:UvPoly.equiv}
-\lean{Model.StructuredUniverse.compDom, Model.StructuredUniverse.compP, Model.StructuredUniverse.PolymorphicSigma, Model.StructuredUniverse.Sigma, Model.StructuredUniverse.PolymorphicSigma.toUnstructured, Model.StructuredUniverse.PolymorphicSigma.ofUnstructured}
+\lean{Model.StructuredUniverse.compDom, Model.StructuredUniverse.compP, Model.StructuredUniverse.PolymorphicSigma, Model.StructuredUniverse.Sigma, Model.StructuredUniverse.PolymorphicSigma.toUnstructured, Model.StructuredUniverse.PolymorphicSigma.ofUnstructured, Model.StructuredUniverse.PolymorphicSigma.ofMonomorphic, Model.StructuredUniverse.UHomSeq.SigSeq, Model.StructuredUniverse.UHomSeq.SigSeq.ofMonomorphic, Model.StructuredUniverse.UHomSeq.SigSeq.toUnstructured}
 \leanok
 Using the polynomial composition (\ref{defn:PolynomialComposition})
 of two structured universes $U_0, U_1$ in $(\catC, R)$,
@@ -180,7 +181,7 @@ with pairing, projections $\fst$ and $\snd$, $\beta$, and $\eta$ laws.
 
 \begin{defn}\label{defn:NaturalModelId}
 \uses{defn:NaturalModel, defn:UvPolyId, defn:UvPolySlice, prop:UvPoly.equiv}
-\lean{CategoryTheory.WeakPullback, CategoryTheory.WeakPullback.IsCoherent, CategoryTheory.WeakPullback.coherent, Model.StructuredUniverse.diag, Model.StructuredUniverse.IdIntro, Model.StructuredUniverse.IdIntro.comparison, Model.StructuredUniverse.IdIntro.iUvPoly, Model.StructuredUniverse.IdIntro.verticalNatTrans, Model.StructuredUniverse.Id, Model.StructuredUniverse.Id.IsCoherent, Model.StructuredUniverse.coherentId, Model.StructuredUniverse.IdIntro.toUnstructured, Model.StructuredUniverse.IdIntro.ofUnstructured, Model.StructuredUniverse.Id.toUnstructured, Model.StructuredUniverse.Id.ofUnstructured}
+\lean{CategoryTheory.WeakPullback, CategoryTheory.WeakPullback.IsCoherent, CategoryTheory.WeakPullback.coherent, Model.StructuredUniverse.diag, Model.StructuredUniverse.IdIntro, Model.StructuredUniverse.IdIntro.comparison, Model.StructuredUniverse.IdIntro.iUvPoly, Model.StructuredUniverse.IdIntro.verticalNatTrans, Model.StructuredUniverse.Id, Model.StructuredUniverse.Id.IsCoherent, Model.StructuredUniverse.coherentId, Model.StructuredUniverse.IdIntro.toUnstructured, Model.StructuredUniverse.IdIntro.ofUnstructured, Model.StructuredUniverse.Id.toUnstructured, Model.StructuredUniverse.Id.ofUnstructured, Model.StructuredUniverse.UHomSeq.IdSeq, Model.StructuredUniverse.UHomSeq.IdSeq.toUnstructured}
 \leanok
 Let $U_0, U_1, U_2$ be structured universes in $(\catC, R)$.
 Since $\tp_0 \in R$, the kernel pair $\tp_0 \times_{\Type_0} \tp_0 = U_0.\mathsf{ext}\,\tp_0$

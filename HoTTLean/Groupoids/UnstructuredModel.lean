@@ -6,7 +6,7 @@ import HoTTLean.Grothendieck.Groupoidal.IsPullback
 import HoTTLean.Groupoids.IsPullback
 
 /-!
-Here we construct universes for the groupoid natural model.
+Here we construct unstructured universes for the groupoid model.
 -/
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃

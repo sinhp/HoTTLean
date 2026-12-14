@@ -1,9 +1,162 @@
-%% Interpretation of Syntax into a specified Natural Model
+In this chapter we specify the partial interpretation of MLTT/HoTT$0$ syntax
+into a sequence of structured universes $s : \mathsf{UHomSeq}\,R$ in a
+$\pi$-clan $(\catC, R)$ with a chosen terminal object $\terminal$,
+equipped with polymorphic $\Pi$, $\Si$, and coherent $\Id$ structures
+(\texttt{PiSeq}, \texttt{SigSeq}, \texttt{IdSeq}), and prove its soundness
+theorem \ref{thm:ofType_ofTerm_sound}.
+All semantic constructions take place directly in $\catC$ via the structured
+universe operations (\ref{defn:NaturalModel}, \ref{defn:NaturalModelRussell})
+and their projection to \texttt{Model.UnstructuredUniverse}.
 
-%% This natural model should have
+\medskip
 
-% - N universes and lifts (so N+1 natural models)
-% - Pi types and Sigma types across all N+1 natural models
-% - Identity types in every natural model,
-%   such that the smallest universe's Identity type satisfies UIP
-% - The smallest universe satisfies univalence
+\section{Extension sequences and axiom interpretations}
+
+Fix a $\pi$-clan $(\catC, R)$ with a chosen terminal object $\terminal$
+and a sequence $s : \mathsf{UHomSeq}\,R$ of length $N \ge \mathsf{univMax}$.
+
+\medskip
+
+\begin{defn}[Extension sequences and contextual objects]
+  \label{defn:ExtSeq}
+  \uses{defn:NaturalModelRussell}
+  \lean{Model.StructuredUniverse.UHomSeq.ExtSeq, Model.StructuredUniverse.UHomSeq.CObj, Model.StructuredUniverse.UHomSeq.nilCObj}
+  \leanok
+  For any objects $\Ga, \Ga' \in \catC$, an \emph{extension sequence}
+  $d : s.\mathsf{ExtSeq}\,\Ga\,\Ga'$ witnesses a finite sequence of
+  context extension steps $\Ga' = \Ga \cdot A_{k-1} \cdots A_0$
+  built from semantic types $A_j : \Ga_j \to \Type_{l_j}$ with $l_j \le N$.
+  Its composite display map is $\disp{d} : \Ga' \to \Ga$,
+  and any substitution $\si : \De \to \Ga$ pulls $d$ back strictly along $s$
+  to a weakened extension sequence over $\De$ (\texttt{ExtSeq.substWk}).
+
+  A \emph{contextual object} $\Ga \in s.\mathsf{CObj}$ is a pair
+  $(\Ga \in \catC, d : s.\mathsf{ExtSeq}\,\terminal\,\Ga)$,
+  with empty object $s.\mathsf{nilCObj} = (\terminal, \mathsf{nil})$.
+\end{defn}
+
+\medskip
+
+\begin{defn}[Interpretation of axioms]
+  \label{defn:Interpretation}
+  \uses{defn:NaturalModelRussell}
+  \lean{Model.StructuredUniverse.Interpretation, Model.StructuredUniverse.Interpretation.empty, Model.StructuredUniverse.Interpretation.snoc, Model.StructuredUniverse.Interpretation.toUnstructured, Model.StructuredUniverse.Interpretation.ofUnstructured}
+  \leanok
+  Given a type $\chi$ of axiom names, an \emph{interpretation}
+  $I : \mathsf{Interpretation}\,\chi\,s$ assigns to each constant name
+  $c \in \chi$ and universe level $l \le N$ an optional global term
+  $I.\mathsf{ax}\,c\,l \in \mathsf{Option}(\terminal \to \Term_l)$.
+  Forgetting the fibration witnesses $R$ projects $I$ directly to
+  \texttt{UnstructuredUniverse.Interpretation} over $s.\mathsf{toUnstructured}$.
+\end{defn}
+
+\medskip
+
+\section{Partial interpretation functions}
+
+Assume $s$ is equipped with \texttt{PiSeq} (\ref{defn:NaturalModelPi}),
+\texttt{SigSeq} (\ref{defn:NaturalModelSigma}), and coherent \texttt{IdSeq}
+(\ref{defn:NaturalModelId}).
+
+\medskip
+
+\begin{defn}[Partial interpretation of contexts]
+  \label{defn:ofCtx}
+  \uses{defn:ExtSeq, defn:Interpretation, defn:ofType_ofTerm}
+  \lean{Model.StructuredUniverse.Interpretation.ofCtx}
+  \leanok
+  By structural recursion on syntactic contexts $\Ga$, the partial function
+  $I.\mathsf{ofCtx}\,\Ga : \mathsf{Part}(s.\mathsf{CObj})$ interprets
+  the empty context as $s.\mathsf{nilCObj}$, and interprets an extended
+  context $(A, l) :: \Ga$ by requiring $l \le N$, interpreting $\Ga$
+  as $s\Ga \in s.\mathsf{CObj}$, interpreting $A$ as a semantic type
+  $sA : s\Ga \to \Type_l$ via $I.\mathsf{ofType}$, and extending $s\Ga$
+  to $s\Ga.\mathsf{snoc}\,l\,sA$.
+\end{defn}
+
+\medskip
+
+\begin{defn}[Partial interpretation of types and terms]
+  \label{defn:ofType_ofTerm}
+  \uses{defn:ExtSeq, defn:Interpretation, defn:NaturalModelPi, defn:NaturalModelSigma, defn:NaturalModelId}
+  \lean{Model.StructuredUniverse.Interpretation.ofType, Model.StructuredUniverse.Interpretation.ofTerm}
+  \leanok
+  By mutual structural recursion on syntax expressions $e : \mathsf{Expr}\,\chi$,
+  we define partial interpretation functions:
+  \begin{itemize}
+    \item $I.\mathsf{ofType}\,s\Ga\,l\,A : \mathsf{Part}(s\Ga \to \Type_l)$
+      interprets $\Pi$, $\Si$, $\Id$, universes $\U_i$ (via weakening
+      $(s.\mathsf{homSucc}\,i).\mathsf{wkU}$), and decoded types $\El(t)$
+      (via $s.\mathsf{el}$).
+    \item $I.\mathsf{ofTerm}\,s\Ga\,l\,t : \mathsf{Part}(s\Ga \to \Term_l)$
+      interprets axioms $c$ (via precomposition with $!_{s\Ga} : s\Ga \to \terminal$),
+      variables (via $s\Ga.\mathsf{var}$), $\la$-abstractions and applications,
+      pairs and projections, $\refl$ and $\J$-eliminators, and type codes
+      (via $s.\mathsf{code}$).
+  \end{itemize}
+\end{defn}
+
+\medskip
+
+\section{Well-formedness and soundness}
+
+\begin{defn}[Well-formed axiom interpretations]
+  \label{defn:Wf}
+  \uses{defn:NaturalModelRussell, defn:Interpretation, defn:ofType_ofTerm}
+  \lean{Model.StructuredUniverse.Interpretation.Wf, Model.StructuredUniverse.Interpretation.Wf.toUnstructured, Model.StructuredUniverse.Interpretation.Wf.ofUnstructured}
+  \leanok
+  Given a syntactic axiom environment $E : \mathsf{Axioms}\,\chi$ and
+  $N \ge \mathsf{univMax}$, we say $I$ is \emph{well-formed} for $E$
+  ($I.\mathsf{Wf}$) if whenever $E\,c = \mathsf{some}\,(A, l)$, there exist
+  a global term $sc : \terminal \to \Term_l$ with $I.\mathsf{ax}\,c\,l = \mathsf{some}\,sc$
+  and a semantic type $sA : \terminal \to \Type_l$ in $I.\mathsf{ofType}\,s.\mathsf{nilCObj}\,l\,A$
+  such that $\tp_l \circ sc = sA$.
+\end{defn}
+
+\medskip
+
+\begin{theorem}[Soundness of interpretation]
+  \label{thm:ofType_ofTerm_sound}
+  \uses{defn:ofCtx, defn:ofType_ofTerm, defn:Wf}
+  \lean{Model.StructuredUniverse.Interpretation.ofType_ofTerm_sound}
+  \leanok
+  If $I$ is well-formed for $E$, then every derivable syntactic judgment
+  admits a defined interpretation respecting definitional equality and typing:
+  \begin{enumerate}
+    \item If $\mathsf{WfCtx}\,E\,\Ga$, then $I.\mathsf{ofCtx}\,\Ga$ is defined.
+    \item If $E \mid \Ga \vdash_l A$, then $I.\mathsf{ofCtx}\,\Ga$ yields $s\Ga$
+      and $I.\mathsf{ofType}\,s\Ga\,l\,A$ is defined.
+    \item If $E \mid \Ga \vdash_l A \equiv B$, then $A$ and $B$ share a common
+      denotation $sA \in I.\mathsf{ofType}\,s\Ga\,l\,A \cap I.\mathsf{ofType}\,s\Ga\,l\,B$.
+    \item If $E \mid \Ga \vdash_l t : A$, then $I.\mathsf{ofTerm}\,s\Ga\,l\,t$ yields
+      $st : s\Ga \to \Term_l$ such that $\tp_l \circ st \in I.\mathsf{ofType}\,s\Ga\,l\,A$.
+    \item If $E \mid \Ga \vdash_l t \equiv u : A$, then $t$ and $u$ share a common
+      denotation $st \in I.\mathsf{ofTerm}\,s\Ga\,l\,t \cap I.\mathsf{ofTerm}\,s\Ga\,l\,u$
+      satisfying $\tp_l \circ st \in I.\mathsf{ofType}\,s\Ga\,l\,A$.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  Admissibility of substitution is established for syntactic renamings and substitutions
+  via semantic substitution witnesses \texttt{CSb}, after which all five claims follow
+  by mutual induction on the syntactic derivations and delegation through
+  $I.\mathsf{toUnstructured}$.
+\end{proof}
+
+\medskip
+
+\begin{defn}[Total semantic evaluation]
+  \label{defn:interp}
+  \uses{thm:ofType_ofTerm_sound}
+  \lean{Model.StructuredUniverse.Interpretation.interpCtx, Model.StructuredUniverse.Interpretation.interpTy, Model.StructuredUniverse.Interpretation.interpTm, Model.StructuredUniverse.Interpretation.interpTy_eq, Model.StructuredUniverse.Interpretation.interpTm_tp, Model.StructuredUniverse.Interpretation.interpTm_eq}
+  \leanok
+  Extracting the witnesses guaranteed by \ref{thm:ofType_ofTerm_sound} yields
+  total evaluation functions
+  \begin{align*}
+    I.\mathsf{interpCtx} &: \mathsf{WfCtx}\,E\,\Ga \to s.\mathsf{CObj}, \\
+    I.\mathsf{interpTy} &: (E \mid \Ga \vdash_l A) \to (\IntpCtx{\Ga} \to \Type_l), \\
+    I.\mathsf{interpTm} &: (E \mid \Ga \vdash_l t : A) \to (\IntpCtx{\Ga} \to \Term_l),
+  \end{align*}
+  together with the coherence laws that $I.\mathsf{interpTm}$ lies over
+  $I.\mathsf{interpTy}$ (\texttt{interpTm\_tp}) and that judgmentally equal
+  types and terms have equal interpretations (\texttt{interpTy\_eq}, \texttt{interpTm\_eq}).
+\end{defn}

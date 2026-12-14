@@ -8,7 +8,7 @@ import HoTTLean.Grothendieck.Groupoidal.IsPullback
 import HoTTLean.ForMathlib.CategoryTheory.FreeGroupoid
 
 /-!
-Here we construct universes for the groupoid natural model.
+Here we construct universes for the groupoid model in the π-clan of split isofibrations.
 -/
 
 universe w v u v₁ u₁ v₂ u₂ v₃ u₃
