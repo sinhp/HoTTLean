@@ -494,101 +494,39 @@ def pullbackMapIso {T : Type u} [Category.{v} T]
           CategoryTheory.Over.isoMk_hom_left, CategoryTheory.Over.map_obj_hom, Category.assoc,
           IsPullback.isoIsPullback_hom_snd, pullback.lift_snd, pullback.lift_snd_assoc])
 
-/-- Fixing a pullback square,
-```
-   Z - g → W
-   ∧        ∧
- h |  (pb)  | k
-   |        |
-   X - f → Y
-```
-`pushforwardPullbackIso` is the Beck-Chevalley natural isomorphism for pushforwards between
-the `MorphismProperty.Over` categories,
-of type `pushforward g ⋙ pullback k ≅ pullback h ⋙ pushforward f`.
-```
-      R.Over ⊤ Z - pushforward g → R.Over ⊤ W
-           |                           |
-pullback h |           ↙≅             | pullback k
-           V                           V
-      R.Over ⊤ X - pushforward f → R.Over ⊤ Y
-```
--/
-def pushforwardPullbackIso {T : Type u} [Category.{v} T] {R : MorphismProperty T}
+/-- Helper equivalence witnessing `pushforwardPullbackTwoSquare` on hom-sets. -/
+def pushforwardPullbackEquiv {T : Type u} [Category.{v} T] {R : MorphismProperty T}
     [R.HasPullbacks] [R.IsStableUnderBaseChange]
     {X Y Z W : T} (h : X ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ W) (k : Y ⟶ W)
     [HasPullbacksAlong f] [HasPullbacksAlong g]
     [R.HasPushforwardsAlong f] [R.IsStableUnderPushforwardsAlong f]
     [R.HasPushforwardsAlong g] [R.IsStableUnderPushforwardsAlong g]
-    (pb : IsPullback h f g k) :
-    R.pushforward g ⋙ Over.pullback R ⊤ k ≅ Over.pullback R ⊤ h ⋙ R.pushforward f :=
-  let e (A : R.Over ⊤ Z) (S : R.Over ⊤ Y) :
-      (S ⟶ (R.pushforward g ⋙ Over.pullback R ⊤ k).obj A) ≃
-      (S ⟶ (Over.pullback R ⊤ h ⋙ R.pushforward f).obj A) :=
-    calc (S ⟶ (R.pushforward g ⋙ Over.pullback R ⊤ k).obj A)
-      _ ≃ ((Over.forget R ⊤ Y).obj S ⟶
-          (Over.forget R ⊤ Y).obj ((Over.pullback R ⊤ k).obj ((R.pushforward g).obj A))) :=
-        (Functor.FullyFaithful.ofFullyFaithful (Over.forget R ⊤ Y)).homEquiv
-      _ ≃ ((CategoryTheory.Over.map k).obj ((Over.forget R ⊤ Y).obj S) ⟶
-          (Over.forget R ⊤ W).obj ((R.pushforward g).obj A)) :=
-        pullback.homEquiv k
-      _ ≃ ((CategoryTheory.Over.pullback g).obj
-            ((CategoryTheory.Over.map k).obj ((Over.forget R ⊤ Y).obj S)) ⟶
-          (Over.forget R ⊤ Z).obj A) :=
-        pushforward.homEquiv
-      _ ≃ ((CategoryTheory.Over.map h).obj
-            ((CategoryTheory.Over.pullback f).obj ((Over.forget R ⊤ Y).obj S)) ⟶
-          (Over.forget R ⊤ Z).obj A) :=
-        Iso.homCongr ((pullbackMapIso h f g k pb).app _) (Iso.refl _)
-      _ ≃ ((CategoryTheory.Over.pullback f).obj ((Over.forget R ⊤ Y).obj S) ⟶
-          (Over.forget R ⊤ X).obj ((Over.pullback R ⊤ h).obj A)) :=
-        (pullback.homEquiv h).symm
-      _ ≃ ((Over.forget R ⊤ Y).obj S ⟶
-          (Over.forget R ⊤ Y).obj ((R.pushforward f).obj ((Over.pullback R ⊤ h).obj A))) :=
-        pushforward.homEquiv.symm
-      _ ≃ (S ⟶ (Over.pullback R ⊤ h ⋙ R.pushforward f).obj A) :=
-        (Functor.FullyFaithful.ofFullyFaithful (Over.forget R ⊤ Y)).homEquiv.symm
-  let η (A : R.Over ⊤ Z) :
-      y((R.pushforward g ⋙ Over.pullback R ⊤ k).obj A) ≅
-      y((Over.pullback R ⊤ h ⋙ R.pushforward f).obj A) :=
-    NatIso.ofComponents
-      (fun S => (e A S.unop).toIso)
-      (fun {S₁ S₂} u => by
-        apply ConcreteCategory.hom_ext
-        intro α
-        dsimp [e, Equiv.toIso, Iso.homCongr, Trans.trans]
-        simp only [Functor.FullyFaithful.homEquiv_apply,
-          Functor.FullyFaithful.homEquiv_symm_apply, Category.comp_id]
-        apply (Over.forget R ⊤ Y).map_injective
-        simp only [Functor.map_comp, Functor.FullyFaithful.map_preimage]
-        rw [pushforward.homEquiv_comp_symm, pullback.homEquiv_comp_symm,
-          pullback.homEquiv_comp, pushforward.homEquiv_comp]
-        congr 2
-        erw [← Category.assoc, ← (pullbackMapIso h f g k pb).inv.naturality, Category.assoc]
-        rfl)
-  let objIso (A : R.Over ⊤ Z) :
-      (R.pushforward g ⋙ Over.pullback R ⊤ k).obj A ≅
-      (Over.pullback R ⊤ h ⋙ R.pushforward f).obj A :=
-    CategoryTheory.Yoneda.fullyFaithful.preimageIso (η A)
-  NatIso.ofComponents objIso (fun {A B} t => by
-    apply yoneda.map_injective
-    ext S α
-    have hmap (X : R.Over ⊤ Z)
-        (β : S.unop ⟶ (R.pushforward g ⋙ Over.pullback R ⊤ k).obj X) :
-        β ≫ (objIso X).hom = (e X S.unop) β :=
-      congrArg
-        (fun (f : y((R.pushforward g ⋙ Over.pullback R ⊤ k).obj X) ⟶
-            y((Over.pullback R ⊤ h ⋙ R.pushforward f).obj X)) => f.app S β)
-        (CategoryTheory.Yoneda.fullyFaithful.map_preimage (η X).hom)
-    dsimp
-    rw [← Category.assoc, ← Category.assoc, hmap B, hmap A]
-    dsimp [e, Equiv.toIso, Iso.homCongr, Trans.trans]
-    simp only [Functor.FullyFaithful.homEquiv_apply,
-      Functor.FullyFaithful.homEquiv_symm_apply, Category.comp_id]
-    apply (Over.forget R ⊤ Y).map_injective
-    simp only [Functor.map_comp, Functor.FullyFaithful.map_preimage]
-    rw [pushforward.homEquiv_symm_comp, pullback.homEquiv_symm_comp]
-    congr 2
-    rw [Category.assoc, pullback.homEquiv_map_comp, pushforward.homEquiv_map_comp])
+    (pb : IsPullback h f g k) (A : R.Over ⊤ Z) (S : R.Over ⊤ Y) :
+    (S ⟶ (R.pushforward g ⋙ Over.pullback R ⊤ k).obj A) ≃
+    (S ⟶ (Over.pullback R ⊤ h ⋙ R.pushforward f).obj A) :=
+  calc (S ⟶ (R.pushforward g ⋙ Over.pullback R ⊤ k).obj A)
+    _ ≃ ((Over.forget R ⊤ Y).obj S ⟶
+        (Over.forget R ⊤ Y).obj ((Over.pullback R ⊤ k).obj ((R.pushforward g).obj A))) :=
+      (Functor.FullyFaithful.ofFullyFaithful (Over.forget R ⊤ Y)).homEquiv
+    _ ≃ ((CategoryTheory.Over.map k).obj ((Over.forget R ⊤ Y).obj S) ⟶
+        (Over.forget R ⊤ W).obj ((R.pushforward g).obj A)) :=
+      pullback.homEquiv k
+    _ ≃ ((CategoryTheory.Over.pullback g).obj
+          ((CategoryTheory.Over.map k).obj ((Over.forget R ⊤ Y).obj S)) ⟶
+        (Over.forget R ⊤ Z).obj A) :=
+      pushforward.homEquiv
+    _ ≃ ((CategoryTheory.Over.map h).obj
+          ((CategoryTheory.Over.pullback f).obj ((Over.forget R ⊤ Y).obj S)) ⟶
+        (Over.forget R ⊤ Z).obj A) :=
+      Iso.homCongr ((pullbackMapIso h f g k pb).app _) (Iso.refl _)
+    _ ≃ ((CategoryTheory.Over.pullback f).obj ((Over.forget R ⊤ Y).obj S) ⟶
+        (Over.forget R ⊤ X).obj ((Over.pullback R ⊤ h).obj A)) :=
+      (pullback.homEquiv h).symm
+    _ ≃ ((Over.forget R ⊤ Y).obj S ⟶
+        (Over.forget R ⊤ Y).obj ((R.pushforward f).obj ((Over.pullback R ⊤ h).obj A))) :=
+      pushforward.homEquiv.symm
+    _ ≃ (S ⟶ (Over.pullback R ⊤ h ⋙ R.pushforward f).obj A) :=
+      (Functor.FullyFaithful.ofFullyFaithful (Over.forget R ⊤ Y)).homEquiv.symm
 
 /-- Fixing a commutative square,
 ```
@@ -621,6 +559,187 @@ def pushforwardPullbackTwoSquare {T : Type u} [Category.{v} T] {R : MorphismProp
       (pushforward R f) :=
   mateEquiv (pullbackPushforwardAdjunction R g) (pullbackPushforwardAdjunction R f)
     (pullbackPullbackTwoSquare _ _ _ _ sq)
+
+set_option backward.isDefEq.respectTransparency false in
+lemma pushforwardPullbackEquiv_eq_comp {T : Type u} [Category.{v} T] {R : MorphismProperty T}
+    [R.HasPullbacks] [R.IsStableUnderBaseChange]
+    {X Y Z W : T} (h : X ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ W) (k : Y ⟶ W)
+    [HasPullbacksAlong f] [HasPullbacksAlong g]
+    [R.HasPushforwardsAlong f] [R.IsStableUnderPushforwardsAlong f]
+    [R.HasPushforwardsAlong g] [R.IsStableUnderPushforwardsAlong g]
+    (pb : IsPullback h f g k) (A : R.Over ⊤ Z) (S : R.Over ⊤ Y)
+    (α : S ⟶ (R.pushforward g ⋙ Over.pullback R ⊤ k).obj A) :
+    pushforwardPullbackEquiv h f g k pb A S α =
+      α ≫ (pushforwardPullbackTwoSquare (R := R) h f g k pb.w).app A := by
+  let adj₁ := pullbackPushforwardAdjunction R g
+  let adj₂ := pullbackPushforwardAdjunction R f
+  apply (adj₂.homEquiv S ((Over.pullback R ⊤ h).obj A)).symm.injective
+  apply (Over.forget R ⊤ X).map_injective
+  have hrhs :
+      (adj₂.homEquiv S ((Over.pullback R ⊤ h).obj A)).symm
+        (α ≫ (pushforwardPullbackTwoSquare (R := R) h f g k pb.w).app A) =
+      (Over.pullback R ⊤ f).map α ≫
+        (pullbackPullbackTwoSquare h f g k pb.w).app ((R.pushforward g).obj A) ≫
+        (Over.pullback R ⊤ h).map (adj₁.counit.app A) := by
+    rw [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc]
+    congr 1
+    exact CategoryTheory.mateEquiv_counit adj₁ adj₂ (pullbackPullbackTwoSquare h f g k pb.w) A
+  rw [hrhs]
+  have hlhs :
+      (Over.forget R ⊤ X).map
+        ((adj₂.homEquiv S ((Over.pullback R ⊤ h).obj A)).symm
+          (pushforwardPullbackEquiv h f g k pb A S α)) =
+      (pullback.homEquiv h).symm
+        (((pullbackMapIso h f g k pb).app ((Over.forget R ⊤ Y).obj S)).inv ≫
+          pushforward.homEquiv (pullback.homEquiv k ((Over.forget R ⊤ Y).map α))) := by
+    simp only [adj₂, pullbackPushforwardAdjunction_symm_apply]
+    dsimp [pushforwardPullbackEquiv, Trans.trans, Iso.homCongr]
+    simp only [Functor.FullyFaithful.homEquiv_symm_apply, Functor.FullyFaithful.map_preimage,
+      Functor.FullyFaithful.homEquiv_apply, Category.comp_id, Equiv.apply_symm_apply]
+  rw [hlhs]
+  apply (pullback.homEquiv h).injective
+  rw [Equiv.apply_symm_apply]
+  simp only [Functor.map_comp, pullback.homEquiv_comp]
+  conv_rhs =>
+    rhs
+    rhs
+    rw [← Category.id_comp ((Over.forget R ⊤ X).map ((Over.pullback R ⊤ h).map _)),
+      pullback.homEquiv_map_comp]
+  conv_lhs =>
+    rhs
+    rw [← Category.comp_id (pullback.homEquiv k ((Over.forget R ⊤ Y).map α)),
+      pushforward.homEquiv_comp, ← pullbackPushforwardAdjunction_counit_app]
+  rw [← Category.assoc, ← Category.assoc, ← Category.assoc]
+  congr 1
+  ext1
+  dsimp [pullbackMapIso, MorphismProperty.pullback.homEquiv, Over.forget, Comma.forget]
+  simp only [CategoryTheory.Over.pullback_map_left,
+    Over.pullback_map_left, pullbackPullbackTwoSquare_app_left,
+    CategoryTheory.Over.homMk_left, CategoryTheory.Over.map_obj_hom, Category.id_comp]
+  apply pullback.hom_ext
+  · simp only [Category.assoc, pullback.lift_fst]
+    erw [(IsPullback.of_hasPullback (S.hom ≫ k) g).isoIsPullback_inv_fst_assoc _ _
+        ((IsPullback.of_hasPullback S.hom f).paste_vert pb.flip),
+      pullback.lift_fst_assoc]
+    simp only [Category.assoc]
+  · simp only [Category.assoc, pullback.lift_snd]
+    erw [(IsPullback.of_hasPullback (S.hom ≫ k) g).isoIsPullback_inv_snd _ _
+        ((IsPullback.of_hasPullback S.hom f).paste_vert pb.flip),
+      pullback.lift_fst_assoc, pullback.lift_snd]
+    simp
+
+/-- Fixing a pullback square,
+```
+   Z - g → W
+   ∧        ∧
+ h |  (pb)  | k
+   |        |
+   X - f → Y
+```
+`pushforwardPullbackTwoSquare` is a natural isomorphism when the square is a pullback. -/
+instance pushforwardPullbackTwoSquare_isIso {T : Type u} [Category.{v} T] (R : MorphismProperty T)
+    [R.HasPullbacks] [R.IsStableUnderBaseChange]
+    {X Y Z W : T} (h : X ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ W) (k : Y ⟶ W)
+    [HasPullbacksAlong f] [HasPullbacksAlong g]
+    [R.HasPushforwardsAlong f] [R.IsStableUnderPushforwardsAlong f]
+    [R.HasPushforwardsAlong g] [R.IsStableUnderPushforwardsAlong g]
+    (pb : IsPullback h f g k) :
+    IsIso (pushforwardPullbackTwoSquare (R := R) h f g k pb.w) := by
+  apply (config := {allowSynthFailures := true}) NatIso.isIso_of_isIso_app
+  intro A
+  apply (config := {allowSynthFailures := true}) Functor.ReflectsIsomorphisms.reflects yoneda
+  rw [NatTrans.isIso_iff_isIso_app]
+  intro S
+  rw [isIso_iff_bijective]
+  have heq : (yoneda.map ((pushforwardPullbackTwoSquare (R := R) h f g k pb.w).app A)).app S =
+      (pushforwardPullbackEquiv h f g k pb A S.unop).toFun := by
+    funext α
+    exact (pushforwardPullbackEquiv_eq_comp h f g k pb A S.unop α).symm
+  rw [heq]
+  exact (pushforwardPullbackEquiv h f g k pb A S.unop).bijective
+
+/-- Fixing a pullback square,
+```
+   Z - g → W
+   ∧        ∧
+ h |  (pb)  | k
+   |        |
+   X - f → Y
+```
+`pushforwardPullbackIso` is the Beck-Chevalley natural isomorphism for pushforwards between
+the `MorphismProperty.Over` categories,
+of type `pushforward g ⋙ pullback k ≅ pullback h ⋙ pushforward f`.
+```
+      R.Over ⊤ Z - pushforward g → R.Over ⊤ W
+           |                           |
+pullback h |           ↙≅             | pullback k
+           V                           V
+      R.Over ⊤ X - pushforward f → R.Over ⊤ Y
+```
+-/
+def pushforwardPullbackIso {T : Type u} [Category.{v} T] {R : MorphismProperty T}
+    [R.HasPullbacks] [R.IsStableUnderBaseChange]
+    {X Y Z W : T} (h : X ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ W) (k : Y ⟶ W)
+    [HasPullbacksAlong f] [HasPullbacksAlong g]
+    [R.HasPushforwardsAlong f] [R.IsStableUnderPushforwardsAlong f]
+    [R.HasPushforwardsAlong g] [R.IsStableUnderPushforwardsAlong g]
+    (pb : IsPullback h f g k) :
+    R.pushforward g ⋙ Over.pullback R ⊤ k ≅ Over.pullback R ⊤ h ⋙ R.pushforward f :=
+  @asIso _ _ _ _ (pushforwardPullbackTwoSquare (R := R) h f g k pb.w)
+    (pushforwardPullbackTwoSquare_isIso R h f g k pb)
+
+@[simp]
+theorem pushforwardPullbackIso_hom {T : Type u} [Category.{v} T] {R : MorphismProperty T}
+    [R.HasPullbacks] [R.IsStableUnderBaseChange]
+    {X Y Z W : T} (h : X ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ W) (k : Y ⟶ W)
+    [HasPullbacksAlong f] [HasPullbacksAlong g]
+    [R.HasPushforwardsAlong f] [R.IsStableUnderPushforwardsAlong f]
+    [R.HasPushforwardsAlong g] [R.IsStableUnderPushforwardsAlong g]
+    (pb : IsPullback h f g k) :
+    (pushforwardPullbackIso (R := R) h f g k pb).hom =
+      pushforwardPullbackTwoSquare (R := R) h f g k pb.w :=
+  rfl
+
+theorem pushforwardPullbackTwoSquare_eq_pushforwardPullbackIso {T : Type u} [Category.{v} T]
+    {R : MorphismProperty T} [R.HasPullbacks] [R.IsStableUnderBaseChange]
+    {X Y Z W : T} (h : X ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ W) (k : Y ⟶ W)
+    [HasPullbacksAlong f] [HasPullbacksAlong g]
+    [R.HasPushforwardsAlong f] [R.IsStableUnderPushforwardsAlong f]
+    [R.HasPushforwardsAlong g] [R.IsStableUnderPushforwardsAlong g]
+    (pb : IsPullback h f g k) :
+    pushforwardPullbackTwoSquare (R := R) h f g k pb.w =
+      (pushforwardPullbackIso (R := R) h f g k pb).hom :=
+  rfl
+
+lemma pushforwardPullbackIso_inv_counit {T : Type u} [Category.{v} T] {R : MorphismProperty T}
+    [R.HasPullbacks] [R.IsStableUnderBaseChange]
+    {X Y Z W : T} (h : X ⟶ Z) (f : X ⟶ Y) (g : Z ⟶ W) (k : Y ⟶ W)
+    [HasPullbacksAlong f] [HasPullbacksAlong g]
+    [R.HasPushforwardsAlong f] [R.IsStableUnderPushforwardsAlong f]
+    [R.HasPushforwardsAlong g] [R.IsStableUnderPushforwardsAlong g]
+    (pb : IsPullback h f g k) (A : R.Over ⊤ Z) :
+    (pullbackPushforwardAdjunction R f).counit.app ((Over.pullback R ⊤ h).obj A) =
+    (Over.pullback R ⊤ f).map ((pushforwardPullbackIso (R := R) h f g k pb).inv.app A) ≫
+      (pullbackPullbackTwoSquare h f g k pb.w).app ((R.pushforward g).obj A) ≫
+      (Over.pullback R ⊤ h).map ((pullbackPushforwardAdjunction R g).counit.app A) := by
+  have hm := CategoryTheory.mateEquiv_counit (pullbackPushforwardAdjunction R g)
+    (pullbackPushforwardAdjunction R f) (pullbackPullbackTwoSquare h f g k pb.w) A
+  change (Over.pullback R ⊤ f).map ((pushforwardPullbackIso (R := R) h f g k pb).hom.app A) ≫
+      (pullbackPushforwardAdjunction R f).counit.app ((Over.pullback R ⊤ h).obj A) = _ at hm
+  rw [← hm, ← Functor.map_comp_assoc]
+  have hinv : (pushforwardPullbackIso (R := R) h f g k pb).inv.app A ≫
+      (pushforwardPullbackIso (R := R) h f g k pb).hom.app A = 𝟙 _ :=
+    (pushforwardPullbackIso (R := R) h f g k pb).inv_hom_id_app A
+  rw [hinv, Functor.map_id, Category.id_comp]
+
+/-- Pushforward along an identity morphism is naturally isomorphic to the identity functor. -/
+def pushforwardIdIso {T : Type u} [Category.{v} T] (R : MorphismProperty T)
+    [R.IsStableUnderBaseChange] [R.RespectsIso] (X : T)
+    [HasPullbacksAlong (𝟙 X)] [R.HasPushforwardsAlong (𝟙 X)]
+    [R.IsStableUnderPushforwardsAlong (𝟙 X)] :
+    R.pushforward (𝟙 X) ≅ 𝟭 (R.Over ⊤ X) :=
+  (conjugateIsoEquiv Adjunction.id (pullbackPushforwardAdjunction R (𝟙 X))
+    (Over.pullbackId R ⊤ X)).symm
 
 end MorphismProperty
 

@@ -150,7 +150,8 @@ lemma cartesianNatTrans_fstProj {E B E' B' : C} (P : UvPoly E B) (P' : UvPoly E'
     (P.cartesianNatTrans P' b e pb).app X ≫ P'.fstProj X = P.fstProj X ≫ b := by
   let m := whiskerRight (Over.starPullbackIsoStar e).inv (pushforward P.p) ≫
     whiskerLeft (Over.star E') (pushforwardPullbackIsoSquare pb.flip).inv
-  simp [UvPoly.apply, fstProj, functor, cartesianNatTrans, pullbackForgetTwoSquare, Adjunction.id, Over.mapForget, TwoSquare.vComp, TwoSquare.mk, TwoSquare.natTrans, mateEquiv]
+  simp [UvPoly.apply, fstProj, functor, cartesianNatTrans, pullbackForgetTwoSquare,
+    Adjunction.id, Over.mapForget, TwoSquare.vComp, TwoSquare.mk, TwoSquare.natTrans, mateEquiv]
   rw [← Category.assoc]
   change (m.app X).left ≫ pullback.fst (P'.fstProj X) b ≫ P'.fstProj X = P.fstProj X ≫ b
   rw [pullback.condition, ← Category.assoc]; congr 1
@@ -346,7 +347,9 @@ theorem fst_comp_right (pair : Γ ⟶ P @ X) : fst P Y (pair ≫ P.functor.map f
 
 set_option backward.isDefEq.respectTransparency false in
 lemma snd'_eq (pair : Γ ⟶ P @ X) {R f g} (H : IsPullback (P := R) f g (fst P X pair) P.p) :
-    snd' P X pair H = pullback.lift (f ≫ pair) g (by simpa only [fst_eq, fan_fst, Category.assoc] using H.w) ≫ (fan P X).snd := by
+    snd' P X pair H =
+      pullback.lift (f ≫ pair) g (by simpa only [fst_eq, fan_fst, Category.assoc] using H.w) ≫
+        (fan P X).snd := by
   simp [snd', snd]
   simp only [← Category.assoc]; congr! 2
   ext <;> simp
@@ -629,10 +632,174 @@ section
 
 variable {E B F : C} (P : UvPoly E B) (Q : UvPoly F B) (ρ : E ⟶ F) (h : P.p = ρ ≫ Q.p)
 
-lemma fst_verticalNatTrans_app {Γ : C} (X : C) (pair : Γ ⟶ Q @ X) :
-    Equiv.fst P X (pair ≫ (verticalNatTrans P Q ρ h).app X) = Equiv.fst Q X pair :=
-  sorry
+open Over ExponentiableMorphism Functor in
+private def verticalNatTransOver {E B F : C} (P : UvPoly E B) (Q : UvPoly F B)
+    (ρ : E ⟶ F) (h : P.p = ρ ≫ Q.p) (X : C) :
+    (Over.star F ⋙ pushforward Q.p).obj X ⟶ (Over.star E ⋙ pushforward P.p).obj X :=
+  Over.pullbackId.inv.app ((Over.star F ⋙ pushforward Q.p).obj X) ≫
+    (Over.pushforwardPullbackTwoSquare ρ P.p Q.p (𝟙 _) ⟨by simp [h]⟩).app
+      ((Over.star F).obj X) ≫
+    (pushforward P.p).map ((Over.starPullbackIsoStar ρ).hom.app X)
 
+open Over ExponentiableMorphism Functor in
+private lemma verticalNatTrans_app_eq_left {E B F : C} (P : UvPoly E B) (Q : UvPoly F B)
+    (ρ : E ⟶ F) (h : P.p = ρ ≫ Q.p) (X : C) :
+    (verticalNatTrans P Q ρ h).app X = (verticalNatTransOver P Q ρ h X).left := by
+  dsimp [verticalNatTrans, verticalNatTransOver, TwoSquare.hComp, TwoSquare.vId,
+    TwoSquare.whiskerRight, TwoSquare.natTrans, TwoSquare.mk]
+  simp
+  rfl
+
+open Over ExponentiableMorphism Functor in
+lemma verticalNatTrans_app_comp_fstProj {E B F : C} (P : UvPoly E B) (Q : UvPoly F B)
+    (ρ : E ⟶ F) (h : P.p = ρ ≫ Q.p) (X : C) :
+    (verticalNatTrans P Q ρ h).app X ≫ P.fstProj X = Q.fstProj X := by
+  rw [verticalNatTrans_app_eq_left]
+  exact Over.w (verticalNatTransOver P Q ρ h X)
+
+lemma fst_verticalNatTrans_app {Γ : C} (X : C) (pair : Γ ⟶ Q @ X) :
+    Equiv.fst P X (pair ≫ (verticalNatTrans P Q ρ h).app X) = Equiv.fst Q X pair := by
+  rw [Equiv.fst_eq, Equiv.fst_eq]
+  erw [Category.assoc, verticalNatTrans_app_comp_fstProj]
+
+open Over ExponentiableMorphism Functor PartialProduct in
+set_option backward.isDefEq.respectTransparency false in
+private lemma fan_snd_verticalNatTrans {E B F : C} (P : UvPoly E B) (Q : UvPoly F B)
+    (ρ : E ⟶ F) (h : P.p = ρ ≫ Q.p) (X : C) :
+    pullback.map (Q.fstProj X) P.p (P.fstProj X) P.p
+      ((verticalNatTrans P Q ρ h).app X) (𝟙 E) (𝟙 B)
+      (by simp [verticalNatTrans_app_comp_fstProj]) (by simp) ≫
+      (fan P X).snd =
+    pullback.lift (pullback.fst (Q.fstProj X) P.p) (pullback.snd (Q.fstProj X) P.p ≫ ρ)
+      (by rw [Category.assoc, ← h]; exact pullback.condition) ≫
+      (fan Q X).snd := by
+  let Y : Over F := (Over.star F).obj X
+  let sq : CommSq ρ P.p Q.p (𝟙 B) := ⟨by simp [h]⟩
+  let adj₁ := (Over.mapPullbackAdj (𝟙 B)).comp (ExponentiableMorphism.adj Q.p)
+  let adj₂ := (ExponentiableMorphism.adj P.p).comp (Over.mapPullbackAdj ρ)
+  let α : Over.pullback P.p ⋙ Over.map ρ ⟶ Over.map (𝟙 B) ⋙ Over.pullback Q.p :=
+    Over.pullbackMapTwoSquare ρ P.p Q.p (𝟙 B) sq
+  let Z : Over B := (Over.pullback (𝟙 B)).obj ((pushforward Q.p).obj Y)
+  have hconj := CategoryTheory.conjugateEquiv_counit adj₁ adj₂ α Y
+  have hev_nat :=
+    (ExponentiableMorphism.ev P.p).naturality ((Over.starPullbackIsoStar ρ).hom.app X)
+  have hstar_snd : ((Over.starPullbackIsoStar ρ).hom.app X).left ≫ prod.snd =
+      pullback.fst Y.hom ρ ≫ prod.snd := by
+    dsimp [Y]
+    simp [Over.starPullbackIsoStar]
+  have hconj_snd :
+      ((Over.pullback P.p).map
+          ((Over.pushforwardPullbackTwoSquare ρ P.p Q.p (𝟙 B) sq).app Y)).left ≫
+        ((ExponentiableMorphism.ev P.p).app ((Over.pullback ρ).obj Y)).left ≫
+        pullback.fst Y.hom ρ ≫ prod.snd =
+      (α.app Z).left ≫
+        ((Over.pullback Q.p).map ((Over.mapPullbackAdj (𝟙 B)).counit.app
+          ((pushforward Q.p).obj Y))).left ≫
+        ((ExponentiableMorphism.ev Q.p).app Y).left ≫ prod.snd := by
+    have hm := hconj
+    simp only [adj₁, adj₂, Adjunction.comp_counit, NatTrans.comp_app, Functor.comp_map,
+      Functor.associator_inv_app, Functor.associator_hom_app, Functor.rightUnitor_hom_app,
+      Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.map_id, Category.id_comp] at hm
+    repeat erw [Functor.map_id] at hm
+    repeat erw [Category.id_comp] at hm
+    have hm' := congrArg (fun m => m.left ≫ prod.snd) hm
+    simp only [Over.comp_left, Over.map_map_left, Over.mapPullbackAdj_counit_app,
+      Category.assoc] at hm'
+    change ((Over.pullback P.p).map
+          ((Over.pushforwardPullbackTwoSquare ρ P.p Q.p (𝟙 B) sq).app Y)).left ≫
+        ((ExponentiableMorphism.ev P.p).app ((Over.pullback ρ).obj Y)).left ≫
+        pullback.fst Y.hom ρ ≫ prod.snd =
+      (α.app Z).left ≫
+        ((Over.pullback Q.p).map ((Over.mapPullbackAdj (𝟙 B)).counit.app
+          ((pushforward Q.p).obj Y))).left ≫
+        ((ExponentiableMorphism.ev Q.p).app Y).left ≫ prod.snd
+    dsimp only [Over.pushforwardPullbackTwoSquare, Z]
+    erw [Over.mapPullbackAdj_counit_app]
+    erw [hm']
+    rfl
+  have hpullbackId_counit : ∀ W : Over B,
+      (Over.pullbackId.inv.app W).left ≫ pullback.fst W.hom (𝟙 B) = 𝟙 W.left := by
+    intro W
+    have hpb := CategoryTheory.conjugateEquiv_counit
+      Adjunction.id (Over.mapPullbackAdj (𝟙 B)) (Over.mapId B).hom W
+    have heq : (conjugateEquiv Adjunction.id (Over.mapPullbackAdj (𝟙 B))) (Over.mapId B).hom =
+        Over.pullbackId.inv := by
+      rw [Over.pullbackId, conjugateIsoEquiv]
+      rfl
+    have h0 := congrArg CommaMorphism.left hpb
+    rw [heq] at h0
+    simpa [Over.mapPullbackAdj_counit_app] using h0
+  have hsplit :
+      pullback.map (Q.fstProj X) P.p (P.fstProj X) P.p
+        ((verticalNatTrans P Q ρ h).app X) (𝟙 E) (𝟙 B)
+        (by simp [verticalNatTrans_app_comp_fstProj]) (by simp) =
+      ((Over.pullback P.p).map
+          (Over.pullbackId.inv.app ((Over.star F ⋙ pushforward Q.p).obj X))).left ≫
+        ((Over.pullback P.p).map
+          ((Over.pushforwardPullbackTwoSquare ρ P.p Q.p (𝟙 B) sq).app Y)).left ≫
+        ((Over.pullback P.p).map
+          ((pushforward P.p).map ((Over.starPullbackIsoStar ρ).hom.app X))).left := by
+    apply pullback.hom_ext
+    · dsimp [pullback.map]
+      rw [pullback.lift_fst]
+      simp only [verticalNatTrans_app_eq_left, verticalNatTransOver, Over.pullback_map_left,
+        Category.assoc]
+      erw [pullback.lift_fst, pullback.lift_fst_assoc]
+      simp only [Category.assoc]
+      erw [pullback.lift_fst_assoc]
+      simp only [Category.assoc]
+      rfl
+    · dsimp [pullback.map]
+      rw [pullback.lift_snd]
+      simp only [Over.pullback_map_left, Category.assoc]
+      erw [pullback.lift_snd, pullback.lift_snd, pullback.lift_snd]
+      rw [Category.comp_id]
+      rfl
+  rw [hsplit, Category.assoc, Category.assoc]
+  have hev_left := congrArg (fun m => m.left ≫ prod.snd) hev_nat
+  simp only [Over.comp_left, Category.assoc] at hev_left
+  calc ((Over.pullback P.p).map (Over.pullbackId.inv.app _)).left ≫
+        ((Over.pullback P.p).map
+          ((Over.pushforwardPullbackTwoSquare ρ P.p Q.p (𝟙 B) sq).app Y)).left ≫
+        ((Over.pullback P.p).map
+          ((pushforward P.p).map ((Over.starPullbackIsoStar ρ).hom.app X))).left ≫
+        (fan P X).snd
+    _ = ((Over.pullback P.p).map (Over.pullbackId.inv.app _)).left ≫
+        ((Over.pullback P.p).map
+          ((Over.pushforwardPullbackTwoSquare ρ P.p Q.p (𝟙 B) sq).app Y)).left ≫
+        ((ExponentiableMorphism.ev P.p).app ((Over.pullback ρ).obj Y)).left ≫
+        pullback.fst Y.hom ρ ≫ prod.snd := by
+      congr 2
+      change ((Over.pullback P.p).map
+          ((pushforward P.p).map ((Over.starPullbackIsoStar ρ).hom.app X))).left ≫
+          ((ExponentiableMorphism.ev P.p).app ((Over.star E).obj X)).left ≫ prod.snd = _
+      erw [hev_left]
+      dsimp only [Functor.comp_obj, Functor.id_map, Y]
+      rw [hstar_snd]
+    _ = ((Over.pullback P.p).map (Over.pullbackId.inv.app _)).left ≫
+        (α.app Z).left ≫
+        ((Over.pullback Q.p).map ((Over.mapPullbackAdj (𝟙 B)).counit.app
+          ((pushforward Q.p).obj Y))).left ≫
+        ((ExponentiableMorphism.ev Q.p).app Y).left ≫ prod.snd := by
+      rw [hconj_snd]
+    _ = pullback.lift (pullback.fst (Q.fstProj X) P.p) (pullback.snd (Q.fstProj X) P.p ≫ ρ)
+        (by rw [Category.assoc, ← h]; exact pullback.condition) ≫
+        (fan Q X).snd := by
+      simp only [fan_snd, ε, ← Category.assoc]
+      congr 2
+      dsimp [α]
+      rw [CategoryTheory.pullbackMapTwoSquare_app]
+      apply pullback.hom_ext
+      · simp only [Category.assoc, Over.pullback_map_left, Over.homMk_left, pullback.map,
+          Over.mapPullbackAdj_counit_app]
+        erw [pullback.lift_fst, pullback.lift_fst, pullback.lift_fst_assoc, Category.comp_id,
+          pullback.lift_fst_assoc, Category.assoc, hpullbackId_counit, Category.comp_id]
+        rfl
+      · simp only [Category.assoc, Over.pullback_map_left, Over.homMk_left, pullback.map]
+        erw [pullback.lift_snd, pullback.lift_snd, pullback.lift_snd_assoc, pullback.lift_snd]
+        rfl
+
+set_option backward.isDefEq.respectTransparency false in
 lemma snd'_verticalNatTrans_app {Γ : C} (X : C) (pair : Γ ⟶ Q @ X) {R f g}
     (H : IsPullback (P := R) f g (Equiv.fst Q X pair) Q.p) {R' f' g'}
     (H' : IsPullback (P := R') f' g' (Equiv.fst Q X pair) P.p) :
@@ -640,15 +807,35 @@ lemma snd'_verticalNatTrans_app {Γ : C} (X : C) (pair : Γ ⟶ Q @ X) {R f g}
       rw [← fst_verticalNatTrans_app] at H'
       exact H') =
     (H.lift f' (g' ≫ ρ) (by simp [H'.w, h])) ≫
-    Equiv.snd' Q X pair H :=
-  sorry
+    Equiv.snd' Q X pair H := by
+  rw [Equiv.snd'_eq, Equiv.snd'_eq]
+  have h1 :
+      pullback.lift (f' ≫ pair ≫ (verticalNatTrans P Q ρ h).app X) g'
+        (by
+          simp only [Category.assoc, verticalNatTrans_app_comp_fstProj]
+          simpa [Equiv.fst_eq] using H'.w) =
+      pullback.lift (f' ≫ pair) g' (by simpa [Equiv.fst_eq, fan_fst] using H'.w) ≫
+        pullback.map (Q.fstProj X) P.p (P.fstProj X) P.p
+          ((verticalNatTrans P Q ρ h).app X) (𝟙 E) (𝟙 B)
+          (by simp [verticalNatTrans_app_comp_fstProj]) (by simp) := by
+    apply pullback.hom_ext <;> simp
+  erw [h1]
+  rw [Category.assoc, fan_snd_verticalNatTrans, ← Category.assoc]
+  conv_rhs => rw [← Category.assoc]
+  congr 1
+  apply pullback.hom_ext <;> simp
 
+set_option backward.isDefEq.respectTransparency false in
 lemma mk'_comp_verticalNatTrans_app {Γ : C} (X : C) (b : Γ ⟶ B) {R f g}
     (H : IsPullback (P := R) f g b Q.p) (x : R ⟶ X) {R' f' g'}
     (H' : IsPullback (P := R') f' g' b P.p) :
     Equiv.mk' Q X b H x ≫ (verticalNatTrans P Q ρ h).app X = Equiv.mk' P X b H'
-    (H.lift f' (g' ≫ ρ) (by simp [H'.w, h]) ≫ x) :=
-  sorry
+    (H.lift f' (g' ≫ ρ) (by simp [H'.w, h]) ≫ x) := by
+  refine .symm <| Equiv.ext' P X (by simpa [fst_verticalNatTrans_app] using H')
+    (by simp [Equiv.fst_eq, verticalNatTrans_app_comp_fstProj]) ?_
+  rw [snd'_verticalNatTrans_app P Q ρ h X (Equiv.mk' Q X b H x) (by simpa using H)
+    (by simpa using H')]
+  simp
 
 end
 

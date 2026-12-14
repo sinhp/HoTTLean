@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten, Joseph Hua
 -/
 import Mathlib.CategoryTheory.MorphismProperty.OverAdjunction
+import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 import HoTTLean.ForMathlib.CategoryTheory.MorphismProperty.Limits
 import HoTTLean.ForMathlib.CategoryTheory.Comma.Over.Pushforward
 
@@ -31,6 +33,82 @@ lemma Over.forget_preimage {S : T} {X Y : P.Over ⊤ S}
   apply (Over.forget P ⊤ S).map_injective
   rw [Functor.FullyFaithful.map_preimage]
   rfl
+
+/-- For any connected shape `J` and morphism `f : X ⟶ Y`, `CategoryTheory.Over.map f` preserves
+limits of shape `J` without requiring `[HasPullbacks T]`. -/
+instance _root_.CategoryTheory.Over.map_preservesLimitsOfShape_of_isConnected
+    {J : Type*} [Category J] [IsConnected J] {X Y : T} (f : X ⟶ Y) :
+    PreservesLimitsOfShape J (CategoryTheory.Over.map f) := by
+  have : PreservesLimitsOfShape J
+      (CategoryTheory.Over.map f ⋙ CategoryTheory.Over.forget Y) :=
+    preservesLimitsOfShape_of_natIso (CategoryTheory.Over.mapForget f).symm
+  exact preservesLimitsOfShape_of_reflects_of_preserves _ (CategoryTheory.Over.forget Y)
+
+/-- `MorphismProperty.Over.map ⊤ hf` preserves connected limits whose underlying cone in
+`CategoryTheory.Over X` is a limit cone.
+
+Note that full `PreservesLimitsOfShape WalkingCospan (MorphismProperty.Over.map ⊤ hf)` does NOT
+hold in general: on `(Grpd, SplitIsofibration)`, taking `! : 𝕀 ⟶ 𝟏` over the interval groupoid
+`𝕀`, the pullback of `⟨id, const_0⟩` and `⟨id, id⟩` into `fst : 𝕀 × 𝕀 ⟶ 𝕀` inside
+`SplitIsofibration.Over ⊤ 𝕀` is `∅` (since `δ_0 : 𝟏 ⟶ 𝕀` is not a split isofibration), whereas
+its image under `Over.map` in `SplitIsofibration.Over ⊤ 𝟏 ≃ Grpd` has pullback `{0} ≅ 𝟏 ≠ ∅`. -/
+noncomputable def Over.isLimit_forget_map_mapCone [P.IsStableUnderComposition]
+    {J : Type*} [Category J] [IsConnected J]
+    {X Y : T} {f : X ⟶ Y} (hf : P f)
+    {D : J ⥤ P.Over ⊤ X} {c : Cone D}
+    (hc : IsLimit ((Over.forget P ⊤ X).mapCone c)) :
+    IsLimit ((Over.forget P ⊤ Y).mapCone ((Over.map ⊤ hf).mapCone c)) :=
+  isLimitOfPreserves (CategoryTheory.Over.map f) hc
+
+/-- `MorphismProperty.Over.map ⊤ hf` sends a cone `c` in `P.Over ⊤ X` whose `Over.forget` image
+is a connected limit in `CategoryTheory.Over X` to a limit cone in `P.Over ⊤ Y`. -/
+noncomputable def Over.isLimit_map_mapCone [P.IsStableUnderComposition]
+    {J : Type*} [Category J] [IsConnected J]
+    {X Y : T} {f : X ⟶ Y} (hf : P f)
+    {D : J ⥤ P.Over ⊤ X} {c : Cone D}
+    (hc : IsLimit ((Over.forget P ⊤ X).mapCone c)) :
+    IsLimit ((Over.map ⊤ hf).mapCone c) :=
+  isLimitOfReflects (Over.forget P ⊤ Y) (Over.isLimit_forget_map_mapCone P hf hc)
+
+/-- `MorphismProperty.Over.map ⊤ hf` preserves pullback squares whose `Over.forget` image is a
+pullback in `CategoryTheory.Over X`. -/
+lemma Over.map_isPullback_forget [P.IsStableUnderComposition]
+    {X Y : T} {f : X ⟶ Y} (hf : P f)
+    {A B C D : P.Over ⊤ X} {fst : A ⟶ B} {snd : A ⟶ C} {u : B ⟶ D} {v : C ⟶ D}
+    (hp : IsPullback ((Over.forget P ⊤ X).map fst) ((Over.forget P ⊤ X).map snd)
+      ((Over.forget P ⊤ X).map u) ((Over.forget P ⊤ X).map v)) :
+    IsPullback ((Over.forget P ⊤ Y).map ((Over.map ⊤ hf).map fst))
+      ((Over.forget P ⊤ Y).map ((Over.map ⊤ hf).map snd))
+      ((Over.forget P ⊤ Y).map ((Over.map ⊤ hf).map u))
+      ((Over.forget P ⊤ Y).map ((Over.map ⊤ hf).map v)) :=
+  (CategoryTheory.Over.map f).map_isPullback hp
+
+/-- `MorphismProperty.Over.map ⊤ hf` preserves squares whose underlying square in `T` is a
+pullback. -/
+lemma Over.map_isPullback [P.IsStableUnderComposition]
+    {X Y : T} {f : X ⟶ Y} (hf : P f)
+    {A B C D : P.Over ⊤ X} {fst : A ⟶ B} {snd : A ⟶ C} {u : B ⟶ D} {v : C ⟶ D}
+    (hp : IsPullback fst.left snd.left u.left v.left) :
+    IsPullback ((Over.map ⊤ hf).map fst) ((Over.map ⊤ hf).map snd)
+      ((Over.map ⊤ hf).map u) ((Over.map ⊤ hf).map v) := by
+  let c : PullbackCone u v := PullbackCone.mk fst snd (by ext; exact hp.w)
+  have hc0 : IsLimit ((Over.forget P ⊤ X).mapCone c) := by
+    refine (PullbackCone.isLimitMapConeEquiv c (Over.forget P ⊤ X)).symm ?_
+    exact isLimitOfIsLimitPullbackConeMap (CategoryTheory.Over.forget X) _ hp.isLimit
+  exact ⟨⟨by rw [← Functor.map_comp, ← Functor.map_comp]; congr 1; exact c.condition⟩,
+    ⟨(PullbackCone.isLimitMapConeEquiv c (Over.map ⊤ hf)).toFun
+      (Over.isLimit_map_mapCone P hf hc0)⟩⟩
+
+/-- When `Over.forget P ⊤ X` preserves connected limits of shape `J` (e.g., when `X` is terminal
+and `P.HasObjects`), `Over.map ⊤ hf` preserves limits of shape `J`. -/
+lemma Over.map_preservesLimitsOfShape [P.IsStableUnderComposition]
+    {J : Type*} [Category J] [IsConnected J]
+    {X Y : T} {f : X ⟶ Y} (hf : P f)
+    [PreservesLimitsOfShape J (Over.forget P ⊤ X)] :
+    PreservesLimitsOfShape J (Over.map ⊤ hf) where
+  preservesLimit :=
+    { preserves := fun hc => ⟨Over.isLimit_map_mapCone P hf
+        (isLimitOfPreserves (Over.forget P ⊤ X) hc)⟩ }
 
 end Map
 
@@ -116,7 +194,8 @@ end Adjunction
 
 /-- Pushforward along a morphism `f` (for which all pullbacks exist) exists relative to `P`
 when pushforwards exist along `f` for all morphisms satisfying `P`. -/
-protected class HasPushforwardsAlong {S S' : T} (f : S ⟶ S') [hpb : HasPullbacksAlong f] where
+protected class HasPushforwardsAlong {S S' : T} (f : S ⟶ S') [hpb : HasPullbacksAlong f] :
+    Prop where
   hasPushforward : ∀ {W} (h : W ⟶ S), P h → HasPushforward f (.mk h)
 
 lemma hasPullbacksAlong_of_hasPullbacks {Q : MorphismProperty T} [Q.HasPullbacks]
@@ -252,6 +331,40 @@ def pushforward.homIso : Over.forget P ⊤ S ⋙ yoneda ⋙ (Functor.whiskeringL
       intro _
       dsimp [Equiv.toIso]
       exact homEquiv_map_comp _ _)).symm
+
+/-- `MorphismProperty.pushforward` preserves any limit whose `Over.forget` image is a limit in
+`CategoryTheory.Over S`. -/
+noncomputable def isLimit_forget_pushforward_mapCone
+    {J : Type*} [Category J]
+    {D : J ⥤ P.Over ⊤ S} {c : Cone D}
+    (hc : IsLimit ((Over.forget P ⊤ S).mapCone c)) :
+    IsLimit ((Over.forget P ⊤ S').mapCone ((P.pushforward q).mapCone c)) where
+  lift s :=
+    pushforward.homEquiv.symm <|
+      hc.lift <| Cone.mk ((CategoryTheory.Over.pullback q).obj s.pt)
+        { app := fun j => pushforward.homEquiv (s.π.app j)
+          naturality := fun j j' φ => by
+            dsimp
+            rw [Category.id_comp, ← s.w φ]
+            exact pushforward.homEquiv_map_comp (P := P) (q := q) (s.π.app j) (D.map φ) }
+  fac s j := by
+    dsimp
+    change pushforward.homEquiv.symm _ ≫
+      (Over.forget P ⊤ S').map ((P.pushforward q).map (c.π.app j)) = s.π.app j
+    rw [pushforward.homEquiv_symm_comp]
+    erw [hc.fac]
+    exact pushforward.homEquiv.left_inv (s.π.app j)
+  uniq s m hm := by
+    apply pushforward.homEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    apply hc.hom_ext
+    intro j
+    erw [hc.fac]
+    dsimp
+    have h := hm j
+    dsimp at h
+    rw [← h]
+    exact (pushforward.homEquiv_map_comp (P := P) (q := q) m (c.π.app j)).symm
 
 end homEquiv
 
@@ -426,6 +539,40 @@ lemma pullback.homEquiv_comp_symm {X X' : Over S} {Y : P.Over ⊤ S'}
   ext
   dsimp [homEquiv, Over.pullback]
   apply pullback.hom_ext <;> simp
+
+/-- `MorphismProperty.Over.pullback` preserves any limit whose `Over.forget` image is a limit in
+`CategoryTheory.Over S'`, without requiring `[Limits.HasPullbacksAlong i]`. -/
+noncomputable def Over.isLimit_forget_pullback_mapCone
+    {J : Type*} [Category J]
+    {D : J ⥤ P.Over ⊤ S'} {c : Cone D}
+    (hc : IsLimit ((Over.forget P ⊤ S').mapCone c)) :
+    IsLimit ((Over.forget P ⊤ S).mapCone ((Over.pullback P ⊤ i).mapCone c)) where
+  lift s :=
+    (pullback.homEquiv i).symm <|
+      hc.lift <| Cone.mk ((CategoryTheory.Over.map i).obj s.pt)
+        { app := fun j => pullback.homEquiv i (s.π.app j)
+          naturality := fun j j' φ => by
+            dsimp
+            rw [Category.id_comp, ← s.w φ]
+            exact pullback.homEquiv_map_comp (P := P) i (s.π.app j) (D.map φ) }
+  fac s j := by
+    dsimp
+    change (pullback.homEquiv i).symm _ ≫
+      (Over.forget P ⊤ S).map ((Over.pullback P ⊤ i).map (c.π.app j)) = s.π.app j
+    rw [pullback.homEquiv_symm_comp]
+    erw [hc.fac]
+    exact (pullback.homEquiv i).left_inv (s.π.app j)
+  uniq s m hm := by
+    apply (pullback.homEquiv i).injective
+    rw [Equiv.apply_symm_apply]
+    apply hc.hom_ext
+    intro j
+    erw [hc.fac]
+    dsimp
+    have h := hm j
+    dsimp at h
+    rw [← h]
+    exact (pullback.homEquiv_map_comp (P := P) i m (c.π.app j)).symm
 
 end homEquiv
 
